@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -13,12 +13,35 @@
   <link rel="apple-touch-icon" href="./icono-192.png" />
   <title>Gestor de Presupuesto y Tickets</title>
 
+  <script>
+    // Aplicar tema guardado antes de pintar para evitar parpadeos
+    (function() {
+      const saved = localStorage.getItem("gp_theme");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class"
+    };
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    .dropzone-active {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
 
   <!-- ===================================================================== -->
   <!-- 1. PANTALLA DE AVISO SI FALTA PEGAR LA CONFIGURACIÓN DE FIREBASE      -->
@@ -33,7 +56,7 @@
         </div>
       </div>
       <p class="text-sm text-slate-300 leading-relaxed">
-        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los de tu aplicación web.
+        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la sección <strong>CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores por los de tu aplicación web.
       </p>
     </div>
   </div>
@@ -41,30 +64,36 @@
   <!-- ===================================================================== -->
   <!-- 2. PANTALLA DE CARGA                                                  -->
   <!-- ===================================================================== -->
-  <div id="loadingScreen" class="min-h-screen flex flex-col items-center justify-center p-6 text-slate-500">
-    <div class="w-10 h-10 border-4 border-slate-300 border-t-emerald-600 rounded-full animate-spin mb-3"></div>
+  <div id="loadingScreen" class="min-h-screen flex flex-col items-center justify-center p-6 text-slate-500 dark:text-slate-400">
+    <div class="w-10 h-10 border-4 border-slate-300 dark:border-slate-700 border-t-emerald-600 rounded-full animate-spin mb-3"></div>
     <p class="text-sm font-medium">Sincronizando con Firebase...</p>
   </div>
 
   <!-- ===================================================================== -->
   <!-- 3. PANTALLA DE ACCESO Y REGISTRO PERSONAL (MULTIDISPOSITIVO Y PRIVADO)-->
   <!-- ===================================================================== -->
-  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
-      <div>
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Multidispositivo</span>
-        <h1 class="text-xl font-bold text-slate-900">Gestor de Presupuesto</h1>
-        <p class="text-xs text-slate-500 mt-1">Entra con tus mismas credenciales en tu móvil, ordenador o tablet al mismo tiempo. Solo verás y gestionarás tus propias cuentas.</p>
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100 dark:bg-slate-950">
+    <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-full mb-2">Multidispositivo</span>
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white">Gestor de Bolsillo</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Entra con tus credenciales en el móvil y en el ordenador a la vez. Solo verás tus propias cuentas.</p>
+        </div>
+        <button type="button" onclick="toggleDarkMode()" title="Cambiar tema"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">
+          <span class="theme-icon-slot"></span>
+        </button>
       </div>
 
       <!-- Pestañas Iniciar sesión / Crear cuenta -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
-          class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition">
+          class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
           Iniciar sesión
         </button>
         <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
-          class="py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition">
+          class="py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
           Crear mi cuenta
         </button>
       </div>
@@ -73,37 +102,35 @@
       <form id="loginForm" class="space-y-3.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre</label>
             <input type="text" id="loginNombre" required placeholder="Ej. Daniel"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellidos</label>
             <input type="text" id="loginApellidos" required placeholder="Ej. Romero"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div id="loginPinWrap">
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-700">Tu PIN o contraseña personal</label>
-          </div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tu PIN o contraseña personal</label>
           <input type="password" id="loginPin" required placeholder="Introduce tu PIN o clave"
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <!-- Bloque que solo aparece si es un perfil de la versión anterior sin clave propia aún -->
-        <div id="claimLegacyPinBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2.5">
-          <p class="text-xs text-amber-800 font-medium leading-relaxed">
+        <!-- Migración de perfil anterior sin clave -->
+        <div id="claimLegacyPinBox" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 space-y-2.5">
+          <p class="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
             Hemos encontrado tu perfil anterior. Elige ahora un PIN o contraseña personal para usarlo en todos tus dispositivos:
           </p>
           <input type="password" id="claimNewPin" minlength="4" placeholder="Crea tu PIN o clave (mín. 4 caracteres)"
-            class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            class="w-full px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
 
-        <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
+        <p id="loginError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl font-medium"></p>
 
-        <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+        <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 px-4 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition">
           Entrar en mis cuentas
         </button>
       </form>
@@ -112,44 +139,44 @@
       <form id="registerForm" class="hidden space-y-3.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre</label>
             <input type="text" id="regNombre" required placeholder="Tu nombre"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellidos</label>
             <input type="text" id="regApellidos" required placeholder="Tus apellidos"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">PIN o contraseña</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">PIN o contraseña</label>
             <input type="password" id="regPin" minlength="4" required placeholder="Mín. 4 caracteres"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Repite PIN / clave</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Repite PIN / clave</label>
             <input type="password" id="regPinConfirm" minlength="4" required placeholder="Confirmar"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la cuenta</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre de la cuenta</label>
             <input type="text" id="regLabel" value="Principal" required placeholder="Ej. Principal, Ahorros"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Dinero base inicial (€)</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Dinero base inicial (€)</label>
             <input type="number" id="regBase" step="0.01" value="0" required
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
-        <p id="registerError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
+        <p id="registerError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl font-medium"></p>
 
         <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
           Crear mi cuenta y entrar
@@ -161,10 +188,10 @@
   <!-- ===================================================================== -->
   <!-- 4. PANEL PRINCIPAL DE LA APLICACIÓN                                   -->
   <!-- ===================================================================== -->
-  <div id="appScreen" class="hidden pb-12">
+  <div id="appScreen" class="hidden pb-14">
     <!-- Cabecera -->
-    <header class="bg-slate-900 text-white sticky top-0 z-20 shadow">
-      <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-slate-900 dark:bg-slate-900/95 border-b border-slate-800 text-white sticky top-0 z-20 shadow-sm backdrop-blur">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-sm" id="userInitials">
             --
@@ -175,12 +202,11 @@
               <span id="activeAccountBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-medium">Principal</span>
               <span id="syncIndicator" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
             </div>
-            <p class="text-[11px] text-slate-400">Sesión activa en tus dispositivos · Solo ves cuentas a tu nombre</p>
+            <p class="text-[11px] text-slate-400">Sesión activa en tus dispositivos · Cuentas privadas a tu nombre</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Selector rápido si tienes más de 1 cuenta con tu propio nombre -->
           <select id="quickAccountSelect" onchange="switchActiveAccount(this.value)"
             class="hidden text-xs bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </select>
@@ -188,12 +214,21 @@
           <button id="installPwaBtn" type="button" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
             Instalar App
           </button>
-          <button type="button" onclick="exportToPDF()" class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition">
-            Descargar PDF
+
+          <button type="button" onclick="toggleDarkMode()" title="Alternar modo oscuro"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <span class="theme-icon-slot"></span>
           </button>
+
+          <button type="button" onclick="exportToPDF()" class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>
+            <span>Descargar PDF</span>
+          </button>
+
           <button type="button" onclick="openMyAccountsModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
             Mis cuentas
           </button>
+
           <button type="button" onclick="logoutSession()" class="text-xs text-slate-300 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-lg transition">
             Salir
           </button>
@@ -201,139 +236,357 @@
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-      <!-- Tarjetas de resumen -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <main class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+      <!-- Tarjetas de resumen con iconos y barra de estado -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Dinero Base -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Dinero Base</span>
-            <button type="button" onclick="openBaseModal()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Ajustar</button>
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Dinero Base</span>
+            </div>
+            <button type="button" onclick="openBaseModal()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Ajustar</button>
           </div>
-          <p id="statBase" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">0,00 €</p>
+          <p id="statBase" class="text-xl font-bold text-slate-900 dark:text-white mt-3">0,00 €</p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-medium text-slate-500">Beneficios / Recibido</span>
-          <p id="statIngresos" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">+0,00 €</p>
+        <!-- Beneficios -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Beneficios / Recibido</span>
+            </div>
+            <span id="statIngresosCount" class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">0 mov.</span>
+          </div>
+          <p id="statIngresos" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">+0,00 €</p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-medium text-slate-500">Total Gastos</span>
-          <p id="statGastos" class="text-lg sm:text-xl font-bold text-rose-600 mt-1">-0,00 €</p>
+        <!-- Total Gastos -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Gastos</span>
+            </div>
+            <span id="statGastosCount" class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">0 mov.</span>
+          </div>
+          <p id="statGastos" class="text-xl font-bold text-rose-600 dark:text-rose-400 mt-3">-0,00 €</p>
         </div>
 
-        <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
-          <span class="text-xs font-medium text-slate-400">Saldo Disponible</span>
-          <p id="statDisponible" class="text-lg sm:text-xl font-bold text-emerald-400 mt-1">0,00 €</p>
+        <!-- Saldo Disponible con barra de progreso -->
+        <div class="bg-slate-900 dark:bg-slate-800/90 text-white p-4 rounded-2xl border border-slate-800 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Saldo Disponible</span>
+            <span id="statPctBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">100%</span>
+          </div>
+          <p id="statDisponible" class="text-xl font-bold text-emerald-400 mt-2">0,00 €</p>
+          <div class="mt-2.5 w-full h-1.5 bg-slate-800 dark:bg-slate-950 rounded-full overflow-hidden">
+            <div id="statProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gráfico por categorías con colores e iconos -->
+      <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Reparto de gastos por categoría</h2>
+            <p id="chartPeriodLabel" class="text-xs text-slate-500 dark:text-slate-400">Calculado según el filtro de mes activo</p>
+          </div>
+          <span id="chartTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            0,00 € en gastos
+          </span>
+        </div>
+
+        <div id="chartContainer" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- Rosco SVG dinámico -->
+          <div class="md:col-span-4 flex flex-col items-center justify-center">
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg id="donutSvg" viewBox="0 0 42 42" class="w-44 h-44 -rotate-90"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Gastos</span>
+                <span id="donutCenterAmount" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">0,00 €</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barras y desglose con iconos -->
+          <div id="categoryBreakdownList" class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Formulario para añadir movimiento -->
-        <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
-          <h2 class="text-base font-bold text-slate-900 mb-4">Registrar movimiento</h2>
+        <section class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4">Registrar movimiento</h2>
 
           <form id="movementForm" class="space-y-4">
             <!-- Selector Gasto / Ingreso -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button type="button" id="btnTypeGasto" onclick="setMovementType('gasto')"
-                class="py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition">
+                class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm transition">
                 Restar Gasto
               </button>
               <button type="button" id="btnTypeIngreso" onclick="setMovementType('ingreso')"
-                class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                class="py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
                 Añadir Beneficio
               </button>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Importe (€)</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Importe (€)</label>
                 <input type="number" id="movImporte" step="0.01" min="0.01" required placeholder="0.00"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fecha</label>
                 <input type="date" id="movFecha" required
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Categoría</label>
               <select id="movCategoria"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </select>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold text-slate-700">Concepto o motivo</label>
-                <span class="text-[11px] text-slate-400 font-medium">Recomendado (opcional)</span>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Concepto o motivo</label>
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Recomendado (opcional)</span>
               </div>
               <input type="text" id="movConcepto" maxlength="140" placeholder="Ej. Cena, compra de ropa, ingreso extra..."
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
-            <!-- Subida de ticket -->
+            <!-- Zona moderna para arrastrar o fotografiar tickets -->
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold text-slate-700">Ticket o comprobante</label>
-                <span class="text-[11px] text-slate-400">Imagen o PDF (opcional)</span>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Ticket o comprobante</label>
+                <span class="text-[11px] text-slate-400 dark:text-slate-500">Imagen o PDF (opcional)</span>
               </div>
-              <input type="file" id="movTicket" accept="image/*,application/pdf"
-                class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer" />
-              <div id="ticketPreviewBox" class="hidden mt-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 overflow-hidden">
-                  <img id="ticketPreviewImg" src="" alt="Vista previa" class="w-12 h-12 object-cover rounded-lg border border-slate-300 shrink-0" />
-                  <span id="ticketPreviewName" class="text-xs text-slate-600 truncate"></span>
+
+              <!-- Inputs ocultos: selector de archivo general y cámara móvil directa -->
+              <input type="file" id="movTicketFile" accept="image/*,application/pdf" class="hidden" />
+              <input type="file" id="movTicketCamera" accept="image/*" capture="environment" class="hidden" />
+
+              <div id="mainDropzone"
+                class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-4 text-center bg-slate-50/70 dark:bg-slate-800/40 transition cursor-pointer"
+                onclick="document.getElementById('movTicketFile').click()">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                 </div>
-                <button type="button" onclick="clearPendingTicket()" class="text-xs text-rose-600 font-semibold shrink-0 hover:underline">Quitar</button>
+                <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Arrastra aquí tu ticket o toca para elegir</p>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Soporta fotos (JPG, PNG, WEBP) y facturas en PDF</p>
+
+                <div class="flex items-center justify-center gap-2 mt-3" onclick="event.stopPropagation()">
+                  <button type="button" onclick="document.getElementById('movTicketFile').click()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                    <span>Archivo / PDF</span>
+                  </button>
+                  <button type="button" onclick="document.getElementById('movTicketCamera').click()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <span>Hacer foto</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Previsualización del ticket cargado -->
+              <div id="ticketPreviewBox" class="hidden mt-2.5 p-2.5 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                  <img id="ticketPreviewImg" src="" alt="Vista previa" onclick="previewRawImage(this.src, 'Vista previa del ticket')"
+                    class="w-12 h-12 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shrink-0 cursor-zoom-in" />
+                  <div class="min-w-0">
+                    <p id="ticketPreviewName" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate"></p>
+                    <p class="text-[11px] text-emerald-700 dark:text-emerald-400">Listo para guardar (toca la miniatura para ampliar)</p>
+                  </div>
+                </div>
+                <button type="button" onclick="clearPendingTicket()" class="text-xs text-rose-600 dark:text-rose-400 font-semibold shrink-0 hover:underline px-2 py-1">Quitar</button>
               </div>
             </div>
 
             <button type="submit" id="btnSaveMovement"
-              class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+              class="w-full py-2.5 px-4 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition">
               Guardar movimiento
             </button>
           </form>
         </section>
 
-        <!-- Historial de movimientos -->
-        <section class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="text-base font-bold text-slate-900">Historial de movimientos</h2>
-            <select id="filterCategoria" onchange="renderMovements()"
-              class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700">
-              <option value="todas">Todas las categorías</option>
-              <option value="gasto">Solo gastos</option>
-              <option value="ingreso">Solo beneficios / ingresos</option>
-              <option value="Ocio">Ocio</option>
-              <option value="Entretenimiento">Entretenimiento</option>
-              <option value="Ropa">Ropa</option>
-              <option value="Comida">Comida</option>
-              <option value="Turismo">Turismo</option>
-            </select>
+        <!-- Historial de movimientos con buscador y filtro por mes -->
+        <section class="lg:col-span-7 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Historial de movimientos</h2>
+              <p id="historySubSummary" class="text-xs text-slate-500 dark:text-slate-400">Mostrando todos los registros</p>
+            </div>
+            <button type="button" id="btnResetFilters" onclick="resetHistoryFilters()"
+              class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              Limpiar filtros
+            </button>
           </div>
 
-          <div id="movementsList" class="space-y-2.5"></div>
+          <!-- Barra de búsqueda + Filtro de Mes + Filtro de Categoría -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+            <!-- Buscador -->
+            <div class="sm:col-span-5 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="searchQueryInput" oninput="onFilterChange()" placeholder="Buscar concepto, importe..."
+                class="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" id="clearSearchBtn" onclick="clearSearchInput()"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">×</button>
+            </div>
+
+            <!-- Selector de Mes -->
+            <div class="sm:col-span-3">
+              <select id="filterMes" onchange="onFilterChange()"
+                class="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="todos">Todos los meses</option>
+              </select>
+            </div>
+
+            <!-- Selector de Categoría -->
+            <div class="sm:col-span-4">
+              <select id="filterCategoria" onchange="onFilterChange()"
+                class="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="todas">Todas las categorías</option>
+                <option value="gasto">Solo gastos</option>
+                <option value="ingreso">Solo beneficios / ingresos</option>
+                <option value="con_ticket">Con ticket adjunto</option>
+                <option value="Ocio">Ocio</option>
+                <option value="Entretenimiento">Entretenimiento</option>
+                <option value="Ropa">Ropa</option>
+                <option value="Comida">Comida</option>
+                <option value="Turismo">Turismo</option>
+                <option value="Otros gastos">Otros gastos</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="movementsList" class="space-y-2.5 flex-1"></div>
         </section>
       </div>
     </main>
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: EDITAR MOVIMIENTO EXISTENTE                                    -->
+  <!-- ===================================================================== -->
+  <div id="editMovementModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Editar movimiento</h3>
+        <button type="button" onclick="closeEditMovementModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cerrar</button>
+      </div>
+
+      <form id="editMovementForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button type="button" id="editBtnTypeGasto" onclick="setEditMovementType('gasto')"
+            class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm transition">
+            Restar Gasto
+          </button>
+          <button type="button" id="editBtnTypeIngreso" onclick="setEditMovementType('ingreso')"
+            class="py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 transition">
+            Añadir Beneficio
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Importe (€)</label>
+            <input type="number" id="editMovImporte" step="0.01" min="0.01" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fecha</label>
+            <input type="date" id="editMovFecha" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Categoría</label>
+          <select id="editMovCategoria"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Concepto o motivo (opcional)</label>
+          <input type="text" id="editMovConcepto" maxlength="140" placeholder="Sin concepto especificado"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Gestión del ticket en edición -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ticket o comprobante</label>
+          <input type="file" id="editTicketFile" accept="image/*,application/pdf" class="hidden" />
+          <input type="file" id="editTicketCamera" accept="image/*" capture="environment" class="hidden" />
+
+          <div id="editDropzone"
+            class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-xl p-3 text-center bg-slate-50/70 dark:bg-slate-800/40 transition cursor-pointer"
+            onclick="document.getElementById('editTicketFile').click()">
+            <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Arrastra un ticket nuevo o usa los botones</p>
+            <div class="flex items-center justify-center gap-2 mt-2" onclick="event.stopPropagation()">
+              <button type="button" onclick="document.getElementById('editTicketFile').click()"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200">
+                Subir archivo
+              </button>
+              <button type="button" onclick="document.getElementById('editTicketCamera').click()"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white">
+                Hacer foto
+              </button>
+            </div>
+          </div>
+
+          <div id="editTicketPreviewBox" class="hidden mt-2.5 p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 overflow-hidden">
+              <img id="editTicketPreviewImg" src="" alt="Ticket" onclick="previewRawImage(this.src, 'Ticket del movimiento')"
+                class="w-11 h-11 object-cover rounded-lg border border-slate-300 dark:border-slate-600 shrink-0 cursor-zoom-in" />
+              <span id="editTicketPreviewName" class="text-xs text-slate-700 dark:text-slate-200 truncate">Ticket adjunto</span>
+            </div>
+            <button type="button" onclick="clearEditTicket()" class="text-xs text-rose-600 dark:text-rose-400 font-semibold shrink-0 hover:underline">Quitar</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditMovementModal()"
+            class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+            Cancelar
+          </button>
+          <button type="submit" id="btnUpdateMovement"
+            class="px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white rounded-xl hover:bg-slate-800 dark:hover:bg-emerald-500">
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: AJUSTAR DINERO BASE                                            -->
   <!-- ===================================================================== -->
   <div id="baseModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 class="text-base font-bold text-slate-900">Ajustar Dinero Base</h3>
-      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos en esta cuenta.</p>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Ajustar Dinero Base</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos en esta cuenta.</p>
       <input type="number" id="modalBaseInput" step="0.01"
-        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeBaseModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-        <button type="button" onclick="saveBaseAmount()" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-800">Guardar</button>
+        <button type="button" onclick="closeBaseModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="button" onclick="saveBaseAmount()" class="px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white rounded-xl hover:bg-slate-800 dark:hover:bg-emerald-500">Guardar</button>
       </div>
     </div>
   </div>
@@ -341,17 +594,17 @@
   <!-- ===================================================================== -->
   <!-- MODAL: VISOR DE TICKETS                                               -->
   <!-- ===================================================================== -->
-  <div id="ticketModal" class="hidden fixed inset-0 z-40 bg-slate-900/80 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
+  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-4 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <h3 id="ticketModalTitle" class="text-sm font-bold text-slate-900 truncate">Ticket adjunto</h3>
-        <button type="button" onclick="closeTicketModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">Cerrar</button>
+        <h3 id="ticketModalTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">Ticket adjunto</h3>
+        <button type="button" onclick="closeTicketModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1">Cerrar</button>
       </div>
-      <div class="overflow-auto flex-1 bg-slate-100 rounded-xl p-2 flex items-center justify-center">
+      <div class="overflow-auto flex-1 bg-slate-100 dark:bg-slate-950 rounded-xl p-2 flex items-center justify-center">
         <img id="ticketModalImg" src="" alt="Ticket" class="max-w-full max-h-[68vh] object-contain rounded" />
       </div>
       <div class="flex justify-end">
-        <a id="ticketDownloadLink" href="#" download="ticket.jpg" class="text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800">
+        <a id="ticketDownloadLink" href="#" download="ticket.jpg" class="text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 dark:hover:bg-emerald-500">
           Descargar imagen
         </a>
       </div>
@@ -362,41 +615,38 @@
   <!-- MODAL: MIS CUENTAS PERSONALES (SOLO LAS QUE TIENEN TU NOMBRE)         -->
   <!-- ===================================================================== -->
   <div id="myAccountsModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Mis Cuentas (<span id="modalOwnerName"></span>)</h3>
-          <p class="text-xs text-slate-500">Solo se muestran y gestionan las cuentas asociadas a tu nombre y PIN</p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Mis Cuentas (<span id="modalOwnerName"></span>)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Solo se muestran y gestionan las cuentas asociadas a tu nombre y PIN</p>
         </div>
-        <button type="button" onclick="closeMyAccountsModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
+        <button type="button" onclick="closeMyAccountsModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cerrar</button>
       </div>
 
-      <!-- Crear otra cuenta bajo mi mismo nombre (ej. Ahorros, Viaje, Gastos Fijos) -->
-      <form id="addOwnAccountForm" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Añadir otra cuenta a mi nombre</h4>
+      <form id="addOwnAccountForm" class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Añadir otra cuenta a mi nombre</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input type="text" id="newOwnAccountLabel" required placeholder="Etiqueta (ej. Ahorros, Viaje, Efectivo)"
-            class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
           <input type="number" id="newOwnAccountBase" step="0.01" value="0" placeholder="Dinero base inicial (€)"
-            class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
         </div>
         <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
           Crear cuenta personal
         </button>
       </form>
 
-      <!-- Listado exclusivo de las cuentas del propio usuario -->
       <div class="space-y-2">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Cuentas activas con tu nombre</h4>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Cuentas activas con tu nombre</h4>
         <div id="ownAccountsList" class="space-y-2"></div>
       </div>
 
-      <!-- Opciones de seguridad de tus cuentas -->
-      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="changeOwnPin()" class="text-xs font-semibold text-slate-700 hover:underline">
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="changeOwnPin()" class="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:underline">
           Cambiar mi PIN / contraseña
         </button>
-        <button type="button" onclick="logoutSession()" class="text-xs font-semibold text-rose-600 hover:underline">
+        <button type="button" onclick="logoutSession()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
           Cerrar sesión en este navegador
         </button>
       </div>
@@ -407,20 +657,20 @@
   <!-- MODAL: AYUDA INSTALACIÓN EN iPHONE / iPAD                             -->
   <!-- ===================================================================== -->
   <div id="iosInstallModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
-      <h3 class="text-base font-bold text-slate-900">Instalar en iPhone o iPad</h3>
-      <p class="text-xs text-slate-600 leading-relaxed">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Instalar en iPhone o iPad</h3>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
         En Safari, pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba en la barra inferior) y elige <strong>«Añadir a pantalla de inicio»</strong>. Así tendrás el icono directo a pantalla completa.
       </p>
       <div class="flex justify-end">
         <button type="button" onclick="document.getElementById('iosInstallModal').classList.add('hidden')"
-          class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl">Entendido</button>
+          class="px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white rounded-xl">Entendido</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA FIREBASE: MULTIDISPOSITIVO SIMULTÁNEO + PRIVACIDAD POR USUARIO -->
+  <!-- LÓGICA PRINCIPAL FIREBASE + GRÁFICOS + FILTROS + EDICIÓN + TEMA       -->
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -453,6 +703,85 @@
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
+
+    // Iconos y paleta de colores fija por categoría
+    const CATEGORY_META = {
+      "Ocio": {
+        color: "#8b5cf6",
+        bgLight: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      },
+      "Entretenimiento": {
+        color: "#06b6d4",
+        bgLight: "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>'
+      },
+      "Ropa": {
+        color: "#ec4899",
+        bgLight: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>'
+      },
+      "Comida": {
+        color: "#f59e0b",
+        bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
+      },
+      "Turismo": {
+        color: "#3b82f6",
+        bgLight: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      },
+      "Otros gastos": {
+        color: "#64748b",
+        bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
+      },
+      "Beneficio": {
+        color: "#10b981",
+        bgLight: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      },
+      "Dinero recibido": {
+        color: "#14b8a6",
+        bgLight: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
+      },
+      "Reembolso": {
+        color: "#0ea5e9",
+        bgLight: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
+      },
+      "Otros ingresos": {
+        color: "#84cc16",
+        bgLight: "bg-lime-50 text-lime-700 border-lime-200 dark:bg-lime-500/15 dark:text-lime-300 dark:border-lime-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>'
+      }
+    };
+
+    const MONTH_NAMES_ES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    // Modo oscuro conmutable
+    function renderThemeIcons() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const sunSvg = '<svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+      const moonSvg = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+      document.querySelectorAll(".theme-icon-slot").forEach((el) => {
+        el.innerHTML = isDark ? sunSvg : moonSvg;
+      });
+    }
+
+    function toggleDarkMode() {
+      const root = document.documentElement;
+      const nowDark = !root.classList.contains("dark");
+      root.classList.toggle("dark", nowDark);
+      localStorage.setItem("gp_theme", nowDark ? "dark" : "light");
+      renderThemeIcons();
+      renderCategoryChart();
+    }
+    renderThemeIcons();
 
     // Registro del Service Worker para PWA
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -488,7 +817,6 @@
       installBtn.classList.add("hidden");
     });
 
-    // Utilidades de texto y hash SHA-256 para guardar la clave de forma segura
     function normalizeText(str) {
       return (str || "")
         .trim()
@@ -508,6 +836,13 @@
       return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(num || 0));
     }
 
+    function formatMonthLabel(yyyyMm) {
+      if (!yyyyMm || yyyyMm === "todos") return "Todos los meses";
+      const [y, m] = yyyyMm.split("-");
+      const idx = parseInt(m, 10) - 1;
+      return `${MONTH_NAMES_ES[idx] || m} ${y}`;
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -525,9 +860,15 @@
     let pendingTicketDataUrl = null;
     let pendingTicketName = null;
 
-    // Estado exclusivo del usuario autenticado (nunca descarga perfiles ajenos)
-    let currentSession = null; // { fullNameNorm, pinHash, nombre, apellidos, activeProfileId }
-    let myAccounts = [];       // Solo cuentas en Firestore donde fullNameNorm == currentSession.fullNameNorm
+    // Estado para edición de movimientos
+    let editingMovementId = null;
+    let editMovType = "gasto";
+    let editTicketDataUrl = null;
+    let editTicketName = null;
+
+    // Estado exclusivo del usuario autenticado
+    let currentSession = null;
+    let myAccounts = [];
     let activeProfile = null;
     let activeMovements = [];
     let unsubMyAccounts = null;
@@ -548,11 +889,11 @@
       document.getElementById("registerError").classList.add("hidden");
 
       document.getElementById("tabLoginBtn").className = isLogin
-        ? "py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition";
+        ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
+        : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
       document.getElementById("tabRegisterBtn").className = !isLogin
-        ? "py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition";
+        ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
+        : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
     }
 
     function initFirebaseApp() {
@@ -561,8 +902,9 @@
 
       document.getElementById("movFecha").valueAsDate = new Date();
       setMovementType("gasto");
+      setupDropzoneEvents("mainDropzone", handleMainTicketFile);
+      setupDropzoneEvents("editDropzone", handleEditTicketFile);
 
-      // Comprobar si hay sesión guardada en este navegador (móvil u ordenador)
       const savedRaw = localStorage.getItem(SESSION_KEY);
       if (savedRaw) {
         try {
@@ -583,7 +925,6 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
     }
 
-    // Suscribirse ÚNICAMENTE a los documentos que tienen el nombre del usuario actual
     function startUserRealtimeSync(sessionObj) {
       currentSession = sessionObj;
       if (unsubMyAccounts) unsubMyAccounts();
@@ -591,19 +932,14 @@
       const q = query(collection(db, "profiles"), where("fullNameNorm", "==", sessionObj.fullNameNorm));
       unsubMyAccounts = onSnapshot(q, (snap) => {
         const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
-        // Filtrar cuentas verificadas con su pinHash
         const validAccounts = docs.filter((acc) => acc.pinHash === sessionObj.pinHash);
 
         if (validAccounts.length === 0) {
-          // Si cambió el PIN desde otro dispositivo o borró todas sus cuentas, pedir login de nuevo
           logoutSession();
           return;
         }
 
         myAccounts = validAccounts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-        // Elegir la cuenta activa guardada o la primera por defecto
         let chosen = myAccounts.find((a) => a.id === currentSession.activeProfileId) || myAccounts[0];
         const profileChanged = !activeProfile || activeProfile.id !== chosen.id;
         activeProfile = chosen;
@@ -636,13 +972,42 @@
             if (a.fecha !== b.fecha) return b.fecha.localeCompare(a.fecha);
             return (b.createdAt || 0) - (a.createdAt || 0);
           });
+        populateMonthFilterOptions();
         renderProfileHeaderAndStats();
+        renderCategoryChart();
         renderMovements();
       });
     }
 
+    // Poblar selector de meses automáticamente según los movimientos existentes
+    function populateMonthFilterOptions() {
+      const sel = document.getElementById("filterMes");
+      const prevVal = sel.value || "todos";
+      const monthsSet = new Set();
+
+      const now = new Date();
+      const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      monthsSet.add(currentYm);
+
+      activeMovements.forEach((m) => {
+        if (m.fecha && m.fecha.length >= 7) {
+          monthsSet.add(m.fecha.slice(0, 7));
+        }
+      });
+
+      const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
+      sel.innerHTML = `<option value="todos">Todos los meses</option>` +
+        sortedMonths.map((ym) => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join("");
+
+      if (prevVal === "todos" || sortedMonths.includes(prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = "todos";
+      }
+    }
+
     // =========================================================================
-    // INICIO DE SESIÓN (COMPATIBLE CON PERFILES ANTERIORES Y MULTIDISPOSITIVO)
+    // AUTENTICACIÓN Y CREACIÓN DE CUENTAS
     // =========================================================================
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -660,12 +1025,11 @@
       btn.textContent = "Comprobando...";
 
       try {
-        // Consultar exclusivamente las cuentas con ese nombre y apellidos
         const q = query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm));
         const snap = await getDocs(q);
 
         if (snap.empty) {
-          errEl.textContent = "No existe ninguna cuenta con ese nombre y apellidos. Ve a la pestaña «Crear mi cuenta» para registrarte.";
+          errEl.textContent = "No existe ninguna cuenta con ese nombre y apellidos. Ve a «Crear mi cuenta» para registrarte.";
           errEl.classList.remove("hidden");
           return;
         }
@@ -673,7 +1037,6 @@
         const userDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         const legacyDocs = userDocs.filter((d) => !d.pinHash);
 
-        // Migración suave: si el perfil venía de la versión anterior (sin pinHash personal)
         if (legacyDocs.length === userDocs.length) {
           const claimBox = document.getElementById("claimLegacyPinBox");
           const claimInput = document.getElementById("claimNewPin");
@@ -703,7 +1066,6 @@
                 linkedDeviceLabel: null
               });
             }
-            // Restaurar interfaz del formulario login
             pendingLegacyClaimNorm = null;
             claimBox.classList.add("hidden");
             claimInput.required = false;
@@ -724,7 +1086,6 @@
           }
         }
 
-        // Verificación normal con PIN/contraseña en cualquier número de dispositivos
         const candidateHash = await hashSecret(targetNorm, pinInput);
         const matched = userDocs.filter((d) => d.pinHash === candidateHash);
 
@@ -755,9 +1116,6 @@
       }
     });
 
-    // =========================================================================
-    // CREACIÓN DE CUENTA PERSONAL NUEVA
-    // =========================================================================
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nombre = document.getElementById("regNombre").value.trim();
@@ -781,7 +1139,6 @@
       btn.textContent = "Creando cuenta...";
 
       try {
-        // Evitar que alguien registre o pise un nombre que ya pertenece a otra persona con otro PIN
         const existingSnap = await getDocs(query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm)));
         const pinHash = await hashSecret(targetNorm, pin);
 
@@ -841,7 +1198,7 @@
     }
 
     // =========================================================================
-    // CABECERA, CAMBIO ENTRE TUS PROPIAS CUENTAS Y ESTADÍSTICAS
+    // ESTADÍSTICAS SUPERIORES Y GRÁFICO POR CATEGORÍAS
     // =========================================================================
     function switchActiveAccount(profileId) {
       const target = myAccounts.find((a) => a.id === profileId);
@@ -862,7 +1219,6 @@
       const initials = ((activeProfile.nombre[0] || "") + (activeProfile.apellidos[0] || "")).toUpperCase();
       document.getElementById("userInitials").textContent = initials;
 
-      // Mostrar selector rápido solo si el usuario tiene 2 o más cuentas a su nombre
       const quickSelect = document.getElementById("quickAccountSelect");
       if (myAccounts.length > 1) {
         quickSelect.classList.remove("hidden");
@@ -876,18 +1232,122 @@
       }
 
       const base = Number(activeProfile.dineroBase || 0);
-      const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((acc, m) => acc + Number(m.importe || 0), 0);
-      const gastos = activeMovements.filter((m) => m.tipo === "gasto").reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      const movIngresos = activeMovements.filter((m) => m.tipo === "ingreso");
+      const movGastos = activeMovements.filter((m) => m.tipo === "gasto");
+      const ingresos = movIngresos.reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      const gastos = movGastos.reduce((acc, m) => acc + Number(m.importe || 0), 0);
       const disponible = base + ingresos - gastos;
 
       document.getElementById("statBase").textContent = formatCurrency(base);
       document.getElementById("statIngresos").textContent = "+" + formatCurrency(ingresos);
       document.getElementById("statGastos").textContent = "-" + formatCurrency(gastos);
+      document.getElementById("statIngresosCount").textContent = `${movIngresos.length} mov.`;
+      document.getElementById("statGastosCount").textContent = `${movGastos.length} mov.`;
+
       const dispEl = document.getElementById("statDisponible");
       dispEl.textContent = formatCurrency(disponible);
-      dispEl.className = "text-lg sm:text-xl font-bold mt-1 " + (disponible < 0 ? "text-rose-400" : "text-emerald-400");
+
+      // Cálculo de porcentaje restante respecto a fondos totales (Base + Ingresos)
+      const totalFondos = base + ingresos;
+      let pct = totalFondos > 0 ? Math.round((disponible / totalFondos) * 100) : (disponible < 0 ? 0 : 100);
+      const clampedPct = Math.max(0, Math.min(100, pct));
+
+      const barEl = document.getElementById("statProgressBar");
+      const badgeEl = document.getElementById("statPctBadge");
+      barEl.style.width = `${clampedPct}%`;
+      badgeEl.textContent = totalFondos > 0 ? `${Math.max(0, pct)}% libre` : "Base 0 €";
+
+      if (disponible < 0 || clampedPct < 15) {
+        dispEl.className = "text-xl font-bold text-rose-400 mt-2";
+        barEl.className = "h-full bg-rose-500 rounded-full transition-all duration-300";
+        badgeEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300";
+      } else if (clampedPct < 40) {
+        dispEl.className = "text-xl font-bold text-amber-300 mt-2";
+        barEl.className = "h-full bg-amber-400 rounded-full transition-all duration-300";
+        badgeEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
+      } else {
+        dispEl.className = "text-xl font-bold text-emerald-400 mt-2";
+        barEl.className = "h-full bg-emerald-400 rounded-full transition-all duration-300";
+        badgeEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
+      }
     }
 
+    function renderCategoryChart() {
+      const selectedMonth = document.getElementById("filterMes").value || "todos";
+      const periodText = selectedMonth === "todos" ? "Acumulado de todos los meses" : `Mes seleccionado: ${formatMonthLabel(selectedMonth)}`;
+      document.getElementById("chartPeriodLabel").textContent = periodText;
+
+      const expensesInPeriod = activeMovements.filter((m) => {
+        if (m.tipo !== "gasto") return false;
+        if (selectedMonth !== "todos" && (!m.fecha || !m.fecha.startsWith(selectedMonth))) return false;
+        return true;
+      });
+
+      const totalGasto = expensesInPeriod.reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      document.getElementById("chartTotalBadge").textContent = `${formatCurrency(totalGasto)} en gastos`;
+      document.getElementById("donutCenterAmount").textContent = formatCurrency(totalGasto);
+
+      const totalsByCat = {};
+      CATS_GASTO.forEach((c) => { totalsByCat[c] = 0; });
+      expensesInPeriod.forEach((m) => {
+        const c = totalsByCat[m.categoria] !== undefined ? m.categoria : "Otros gastos";
+        totalsByCat[c] += Number(m.importe || 0);
+      });
+
+      const svg = document.getElementById("donutSvg");
+      const breakdownEl = document.getElementById("categoryBreakdownList");
+      const isDark = document.documentElement.classList.contains("dark");
+      const trackColor = isDark ? "#1e293b" : "#f1f5f9";
+
+      // Anillo base (Radio 15.9155 => circunferencia exacta = 100)
+      let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
+
+      if (totalGasto > 0) {
+        let cumulativePct = 0;
+        CATS_GASTO.forEach((cat) => {
+          const val = totalsByCat[cat];
+          if (val <= 0) return;
+          const pct = (val / totalGasto) * 100;
+          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+          const dashArray = `${pct} ${100 - pct}`;
+          const dashOffset = -cumulativePct;
+          circlesHtml += `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.5" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"></circle>`;
+          cumulativePct += pct;
+        });
+      }
+      svg.innerHTML = circlesHtml;
+
+      // Tarjetas de categorías con barras e iconos
+      breakdownEl.innerHTML = CATS_GASTO.map((cat) => {
+        const val = totalsByCat[cat];
+        const pct = totalGasto > 0 ? Math.round((val / totalGasto) * 100) : 0;
+        const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white" style="background-color: ${meta.color}">
+                  ${meta.svg}
+                </span>
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(cat)}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(val)}</span>
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 ml-1">(${pct}%)</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${meta.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // FORMULARIO PRINCIPAL Y ZONA DRAG & DROP / CÁMARA PARA TICKETS
+    // =========================================================================
     function setMovementType(type) {
       currentMovType = type;
       const btnGasto = document.getElementById("btnTypeGasto");
@@ -895,17 +1355,16 @@
       const select = document.getElementById("movCategoria");
 
       if (type === "gasto") {
-        btnGasto.className = "py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition";
-        btnIngreso.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm transition";
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
         select.innerHTML = CATS_GASTO.map((c) => `<option value="${c}">${c}</option>`).join("");
       } else {
-        btnIngreso.className = "py-2 text-xs font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition";
-        btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition";
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
         select.innerHTML = CATS_INGRESO.map((c) => `<option value="${c}">${c}</option>`).join("");
       }
     }
 
-    // Compresión ligera para tickets e imágenes PDF
     async function compressImageElement(imgSource, maxSide = 1100, quality = 0.72) {
       const w = imgSource.naturalWidth || imgSource.width;
       const h = imgSource.naturalHeight || imgSource.height;
@@ -934,52 +1393,84 @@
       return dataUrl;
     }
 
-    document.getElementById("movTicket").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    async function processTicketFileToDataUrl(file) {
+      if (file.type === "application/pdf") {
+        const arrayBuf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 1.6 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        return await compressImageElement(canvas);
+      } else if (file.type.startsWith("image/")) {
+        const rawUrl = await new Promise((res, rej) => {
+          const reader = new FileReader();
+          reader.onload = () => res(reader.result);
+          reader.onerror = rej;
+          reader.readAsDataURL(file);
+        });
+        const img = await new Promise((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = rawUrl;
+        });
+        return await compressImageElement(img);
+      } else {
+        throw new Error("Formato no soportado");
+      }
+    }
 
-      try {
-        if (file.type === "application/pdf") {
-          const arrayBuf = await file.arrayBuffer();
-          const pdf = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
-          const page = await pdf.getPage(1);
-          const viewport = page.getViewport({ scale: 1.6 });
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-          pendingTicketDataUrl = await compressImageElement(canvas);
-        } else {
-          const dataUrl = await new Promise((res, rej) => {
-            const reader = new FileReader();
-            reader.onload = () => res(reader.result);
-            reader.onerror = rej;
-            reader.readAsDataURL(file);
-          });
-          const img = await new Promise((res, rej) => {
-            const i = new Image();
-            i.onload = () => res(i);
-            i.onerror = rej;
-            i.src = dataUrl;
-          });
-          pendingTicketDataUrl = await compressImageElement(img);
+    function setupDropzoneEvents(dropzoneId, onFileCallback) {
+      const zone = document.getElementById(dropzoneId);
+      if (!zone) return;
+      ["dragenter", "dragover"].forEach((evtName) => {
+        zone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add("dropzone-active");
+        });
+      });
+      ["dragleave", "drop"].forEach((evtName) => {
+        zone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("dropzone-active");
+        });
+      });
+      zone.addEventListener("drop", (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) {
+          onFileCallback(files[0]);
         }
+      });
+    }
 
-        pendingTicketName = file.name;
+    async function handleMainTicketFile(file) {
+      if (!file) return;
+      try {
+        pendingTicketDataUrl = await processTicketFileToDataUrl(file);
+        pendingTicketName = file.name || "foto_ticket.jpg";
         document.getElementById("ticketPreviewImg").src = pendingTicketDataUrl;
-        document.getElementById("ticketPreviewName").textContent = file.name;
+        document.getElementById("ticketPreviewName").textContent = pendingTicketName;
         document.getElementById("ticketPreviewBox").classList.remove("hidden");
       } catch (err) {
         console.error(err);
-        alert("No se pudo procesar el archivo adjunto. Prueba con otra imagen o captura.");
+        alert("No se pudo procesar el ticket. Asegúrate de subir una imagen o un PDF válido.");
         clearPendingTicket();
       }
-    });
+    }
+
+    document.getElementById("movTicketFile").addEventListener("change", (e) => handleMainTicketFile(e.target.files[0]));
+    document.getElementById("movTicketCamera").addEventListener("change", (e) => handleMainTicketFile(e.target.files[0]));
 
     function clearPendingTicket() {
       pendingTicketDataUrl = null;
       pendingTicketName = null;
-      document.getElementById("movTicket").value = "";
+      document.getElementById("movTicketFile").value = "";
+      document.getElementById("movTicketCamera").value = "";
       document.getElementById("ticketPreviewBox").classList.add("hidden");
     }
 
@@ -1034,55 +1525,248 @@
         : "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium";
     }
 
+    // =========================================================================
+    // BUSCADOR, FILTRO POR MES, HISTORIAL E ICONOS
+    // =========================================================================
+    function getFilteredMovements() {
+      const qNorm = normalizeText(document.getElementById("searchQueryInput").value || "");
+      const mes = document.getElementById("filterMes").value || "todos";
+      const catFilter = document.getElementById("filterCategoria").value || "todas";
+
+      return activeMovements.filter((m) => {
+        if (mes !== "todos" && (!m.fecha || !m.fecha.startsWith(mes))) return false;
+
+        if (catFilter === "gasto" || catFilter === "ingreso") {
+          if (m.tipo !== catFilter) return false;
+        } else if (catFilter === "con_ticket") {
+          if (!m.ticketDataUrl) return false;
+        } else if (catFilter !== "todas") {
+          if (m.categoria !== catFilter) return false;
+        }
+
+        if (qNorm) {
+          const haystack = normalizeText(`${m.concepto || ""} ${m.categoria || ""} ${m.importe || ""} ${m.fecha || ""}`);
+          if (!haystack.includes(qNorm)) return false;
+        }
+        return true;
+      });
+    }
+
+    function onFilterChange() {
+      const searchVal = document.getElementById("searchQueryInput").value;
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchVal);
+
+      const hasAnyFilter =
+        searchVal.trim() !== "" ||
+        document.getElementById("filterMes").value !== "todos" ||
+        document.getElementById("filterCategoria").value !== "todas";
+      document.getElementById("btnResetFilters").classList.toggle("hidden", !hasAnyFilter);
+
+      renderCategoryChart();
+      renderMovements();
+    }
+
+    function clearSearchInput() {
+      document.getElementById("searchQueryInput").value = "";
+      onFilterChange();
+    }
+
+    function resetHistoryFilters() {
+      document.getElementById("searchQueryInput").value = "";
+      document.getElementById("filterMes").value = "todos";
+      document.getElementById("filterCategoria").value = "todas";
+      onFilterChange();
+    }
+
     function renderMovements() {
       const list = document.getElementById("movementsList");
-      const filter = document.getElementById("filterCategoria").value;
+      const subSummary = document.getElementById("historySubSummary");
+      const filtered = getFilteredMovements();
 
-      const filtered = activeMovements.filter((m) => {
-        if (filter === "todas") return true;
-        if (filter === "gasto" || filter === "ingreso") return m.tipo === filter;
-        return m.categoria === filter;
-      });
+      if (filtered.length === activeMovements.length) {
+        subSummary.textContent = `${activeMovements.length} movimientos en total`;
+      } else {
+        const subNet = filtered.reduce((acc, m) => acc + (m.tipo === "ingreso" ? Number(m.importe) : -Number(m.importe)), 0);
+        subSummary.textContent = `Mostrando ${filtered.length} de ${activeMovements.length} · Balance filtro: ${formatCurrency(subNet)}`;
+      }
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">No hay movimientos registrados para este filtro.</div>`;
+        list.innerHTML = `
+          <div class="py-12 px-4 text-center flex flex-col items-center justify-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-800/20">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No hay movimientos en esta vista</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xs">Registra un gasto o beneficio desde el panel izquierdo o cambia los filtros de búsqueda y mes.</p>
+          </div>
+        `;
         return;
       }
 
       list.innerHTML = filtered.map((m) => {
         const isIngreso = m.tipo === "ingreso";
         const sign = isIngreso ? "+" : "-";
-        const colorAmt = isIngreso ? "text-emerald-600" : "text-rose-600";
-        const badgeBg = isIngreso ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-700 border-slate-200";
+        const colorAmt = isIngreso ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        const meta = CATEGORY_META[m.categoria] || (isIngreso ? CATEGORY_META["Beneficio"] : CATEGORY_META["Otros gastos"]);
         const hasConcept = m.concepto && m.concepto.trim().length > 0;
         const conceptHtml = hasConcept
-          ? `<p class="text-sm font-medium text-slate-800 break-words">${escapeHtml(m.concepto)}</p>`
-          : `<p class="text-xs italic text-slate-400">Sin concepto especificado</p>`;
+          ? `<p class="text-sm font-medium text-slate-800 dark:text-slate-100 break-words">${escapeHtml(m.concepto)}</p>`
+          : `<p class="text-xs italic text-slate-400 dark:text-slate-500">Sin concepto especificado</p>`;
 
         const ticketBtn = m.ticketDataUrl
-          ? `<button type="button" onclick="viewTicket('${m.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition">Ver ticket</button>`
+          ? `<button type="button" onclick="viewTicket('${m.id}')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+               <span>Ticket</span>
+             </button>`
           : "";
 
         return `
-          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 transition flex items-start justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badgeBg}">${escapeHtml(m.categoria)}</span>
-                <span class="text-xs text-slate-400">${escapeHtml(m.fecha)}</span>
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60 transition flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 mt-0.5 shadow-xs" style="background-color: ${meta.color}">
+                ${meta.svg}
               </div>
-              ${conceptHtml}
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.bgLight}">${escapeHtml(m.categoria)}</span>
+                  <span class="text-xs text-slate-400 dark:text-slate-500">${escapeHtml(m.fecha)}</span>
+                </div>
+                ${conceptHtml}
+              </div>
             </div>
+
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <span class="text-sm font-bold ${colorAmt}">${sign}${formatCurrency(m.importe)}</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2.5">
                 ${ticketBtn}
-                <button type="button" onclick="deleteMovement('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600">Eliminar</button>
+                <button type="button" onclick="openEditMovementModal('${m.id}')" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Editar</button>
+                <button type="button" onclick="deleteMovement('${m.id}')" class="text-xs font-medium text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400">Eliminar</button>
               </div>
             </div>
           </div>
         `;
       }).join("");
     }
+
+    // =========================================================================
+    // EDICIÓN DE MOVIMIENTOS EXISTENTES
+    // =========================================================================
+    function setEditMovementType(type, selectedCat = null) {
+      editMovType = type;
+      const btnGasto = document.getElementById("editBtnTypeGasto");
+      const btnIngreso = document.getElementById("editBtnTypeIngreso");
+      const select = document.getElementById("editMovCategoria");
+      const list = type === "gasto" ? CATS_GASTO : CATS_INGRESO;
+
+      if (type === "gasto") {
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm transition";
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 transition";
+      } else {
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition";
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 transition";
+      }
+
+      select.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join("");
+      if (selectedCat && list.includes(selectedCat)) {
+        select.value = selectedCat;
+      }
+    }
+
+    function openEditMovementModal(movId) {
+      const mov = activeMovements.find((m) => m.id === movId);
+      if (!mov) return;
+
+      editingMovementId = mov.id;
+      setEditMovementType(mov.tipo || "gasto", mov.categoria);
+      document.getElementById("editMovImporte").value = mov.importe;
+      document.getElementById("editMovFecha").value = mov.fecha;
+      document.getElementById("editMovConcepto").value = mov.concepto || "";
+
+      editTicketDataUrl = mov.ticketDataUrl || null;
+      editTicketName = mov.ticketName || (mov.ticketDataUrl ? "Ticket guardado" : null);
+      refreshEditTicketPreview();
+
+      document.getElementById("editMovementModal").classList.remove("hidden");
+    }
+
+    function closeEditMovementModal() {
+      editingMovementId = null;
+      document.getElementById("editTicketFile").value = "";
+      document.getElementById("editTicketCamera").value = "";
+      document.getElementById("editMovementModal").classList.add("hidden");
+    }
+
+    function refreshEditTicketPreview() {
+      const box = document.getElementById("editTicketPreviewBox");
+      if (editTicketDataUrl) {
+        document.getElementById("editTicketPreviewImg").src = editTicketDataUrl;
+        document.getElementById("editTicketPreviewName").textContent = editTicketName || "Ticket adjunto";
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    async function handleEditTicketFile(file) {
+      if (!file) return;
+      try {
+        editTicketDataUrl = await processTicketFileToDataUrl(file);
+        editTicketName = file.name || "nuevo_ticket.jpg";
+        refreshEditTicketPreview();
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo procesar el nuevo archivo de ticket.");
+      }
+    }
+
+    document.getElementById("editTicketFile").addEventListener("change", (e) => handleEditTicketFile(e.target.files[0]));
+    document.getElementById("editTicketCamera").addEventListener("change", (e) => handleEditTicketFile(e.target.files[0]));
+
+    function clearEditTicket() {
+      editTicketDataUrl = null;
+      editTicketName = null;
+      document.getElementById("editTicketFile").value = "";
+      document.getElementById("editTicketCamera").value = "";
+      refreshEditTicketPreview();
+    }
+
+    document.getElementById("editMovementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingMovementId) return;
+
+      const importe = parseFloat(document.getElementById("editMovImporte").value);
+      const fecha = document.getElementById("editMovFecha").value;
+      const categoria = document.getElementById("editMovCategoria").value;
+      const concepto = document.getElementById("editMovConcepto").value.trim();
+      const btn = document.getElementById("btnUpdateMovement");
+
+      if (!importe || importe <= 0 || !fecha) return;
+
+      btn.disabled = true;
+      btn.textContent = "Actualizando...";
+      setSyncBadge("Guardando...", true);
+
+      try {
+        await updateDoc(doc(db, "movements", editingMovementId), {
+          tipo: editMovType,
+          importe,
+          fecha,
+          categoria,
+          concepto,
+          ticketDataUrl: editTicketDataUrl || null,
+          ticketName: editTicketName || null
+        });
+        setSyncBadge("Sincronizado", false);
+        closeEditMovementModal();
+      } catch (err) {
+        console.error(err);
+        alert("No se pudieron guardar los cambios del movimiento.");
+        setSyncBadge("Error de red", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar cambios";
+      }
+    });
 
     async function deleteMovement(id) {
       if (!confirm("¿Eliminar este movimiento?")) return;
@@ -1092,10 +1776,15 @@
     function viewTicket(movId) {
       const mov = activeMovements.find((m) => m.id === movId);
       if (!mov || !mov.ticketDataUrl) return;
-      document.getElementById("ticketModalTitle").textContent = `${mov.categoria} · ${mov.fecha} (${formatCurrency(mov.importe)})`;
-      document.getElementById("ticketModalImg").src = mov.ticketDataUrl;
-      document.getElementById("ticketDownloadLink").href = mov.ticketDataUrl;
-      document.getElementById("ticketDownloadLink").download = `ticket_${mov.fecha}_${mov.categoria}.jpg`;
+      previewRawImage(mov.ticketDataUrl, `${mov.categoria} · ${mov.fecha} (${formatCurrency(mov.importe)})`, `ticket_${mov.fecha}_${mov.categoria}.jpg`);
+    }
+
+    function previewRawImage(src, title = "Ticket adjunto", downloadName = "ticket.jpg") {
+      if (!src) return;
+      document.getElementById("ticketModalTitle").textContent = title;
+      document.getElementById("ticketModalImg").src = src;
+      document.getElementById("ticketDownloadLink").href = src;
+      document.getElementById("ticketDownloadLink").download = downloadName;
       document.getElementById("ticketModal").classList.remove("hidden");
     }
 
@@ -1104,7 +1793,7 @@
     }
 
     // =========================================================================
-    // DINERO BASE
+    // DINERO BASE Y CUENTAS PERSONALES
     // =========================================================================
     function openBaseModal() {
       if (!activeProfile) return;
@@ -1123,9 +1812,6 @@
       closeBaseModal();
     }
 
-    // =========================================================================
-    // PANEL PRIVADO "MIS CUENTAS" (SOLO CUENTAS CON TU NOMBRE Y TU PIN)
-    // =========================================================================
     function openMyAccountsModal() {
       if (!activeProfile) return;
       document.getElementById("modalOwnerName").textContent = `${activeProfile.nombre} ${activeProfile.apellidos}`;
@@ -1172,25 +1858,25 @@
         const isCurrent = acc.id === activeProfile.id;
         const lbl = escapeHtml(acc.accountLabel || "Principal");
         const badge = isCurrent
-          ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">En uso ahora</span>`
-          : `<button type="button" onclick="switchActiveAccount('${acc.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Usar esta cuenta</button>`;
+          ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold">En uso ahora</span>`
+          : `<button type="button" onclick="switchActiveAccount('${acc.id}')" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Usar esta cuenta</button>`;
 
         const deleteBtn = myAccounts.length > 1
-          ? `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-600 hover:underline">Eliminar</button>`
+          ? `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-600 dark:text-rose-400 hover:underline">Eliminar</button>`
           : `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-500 hover:underline">Borrar mi usuario</button>`;
 
         return `
-          <div class="p-3 rounded-xl border ${isCurrent ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2">
+          <div class="p-3 rounded-xl border ${isCurrent ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
-                <p class="text-sm font-bold text-slate-900">${lbl}</p>
+                <p class="text-sm font-bold text-slate-900 dark:text-white">${lbl}</p>
                 ${isCurrent ? badge : ''}
               </div>
-              <p class="text-xs text-slate-500">${escapeHtml(acc.nombre)} ${escapeHtml(acc.apellidos)} · Base: ${formatCurrency(acc.dineroBase)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(acc.nombre)} ${escapeHtml(acc.apellidos)} · Base: ${formatCurrency(acc.dineroBase)}</p>
             </div>
             <div class="flex items-center gap-3">
               ${!isCurrent ? badge : ''}
-              <button type="button" onclick="renameOwnAccount('${acc.id}')" class="text-xs text-slate-600 hover:underline">Renombrar</button>
+              <button type="button" onclick="renameOwnAccount('${acc.id}')" class="text-xs text-slate-600 dark:text-slate-300 hover:underline">Renombrar</button>
               ${deleteBtn}
             </div>
           </div>
@@ -1246,7 +1932,7 @@
     }
 
     // =========================================================================
-    // GENERACIÓN DE INFORME PDF COMPLETO
+    // GENERACIÓN DE INFORME PDF (RESPETA FILTRO ACTIVO + RESUMEN + TICKETS)
     // =========================================================================
     async function exportToPDF() {
       if (!activeProfile) return;
@@ -1255,47 +1941,57 @@
 
       const fullName = `${activeProfile.nombre} ${activeProfile.apellidos}`;
       const accLabel = activeProfile.accountLabel || "Principal";
+      const selectedMonth = document.getElementById("filterMes").value || "todos";
+      const listToExport = getFilteredMovements();
+      const isFiltered = listToExport.length !== activeMovements.length || selectedMonth !== "todos";
+
       const base = Number(activeProfile.dineroBase || 0);
-      const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((a, m) => a + Number(m.importe || 0), 0);
-      const gastos = activeMovements.filter((m) => m.tipo === "gasto").reduce((a, m) => a + Number(m.importe || 0), 0);
-      const disponible = base + ingresos - gastos;
+      const totalIngresosGlobal = activeMovements.filter((m) => m.tipo === "ingreso").reduce((a, m) => a + Number(m.importe || 0), 0);
+      const totalGastosGlobal = activeMovements.filter((m) => m.tipo === "gasto").reduce((a, m) => a + Number(m.importe || 0), 0);
+      const disponibleGlobal = base + totalIngresosGlobal - totalGastosGlobal;
 
       pdf.setFillColor(15, 23, 42);
-      pdf.rect(0, 0, 210, 32, "F");
+      pdf.rect(0, 0, 210, 34, "F");
       pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(16);
+      pdf.setFontSize(15);
       pdf.setFont("helvetica", "bold");
-      pdf.text("Informe de Presupuesto y Movimientos", 14, 15);
-      pdf.setFontSize(10);
+      pdf.text("Informe de Presupuesto y Movimientos", 14, 14);
+      pdf.setFontSize(9.5);
       pdf.setFont("helvetica", "normal");
-      pdf.text(`Titular: ${fullName} (${accLabel})   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 24);
+      const periodoTxt = formatMonthLabel(selectedMonth);
+      pdf.text(`Titular: ${fullName} (${accLabel})   |   Periodo: ${periodoTxt}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 23);
+      if (isFiltered) {
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(167, 243, 208);
+        pdf.text(`Vista filtrada activa (${listToExport.length} movimientos incluidos en la tabla)`, 14, 29.5);
+      }
 
       pdf.setFillColor(248, 250, 252);
       pdf.setDrawColor(226, 232, 240);
-      pdf.roundedRect(14, 38, 182, 22, 3, 3, "FD");
+      pdf.roundedRect(14, 40, 182, 22, 3, 3, "FD");
 
       pdf.setTextColor(71, 85, 105);
       pdf.setFontSize(8.5);
-      pdf.text("DINERO BASE", 20, 45);
-      pdf.text("BENEFICIOS / RECIBIDO", 66, 45);
-      pdf.text("TOTAL GASTOS", 118, 45);
-      pdf.text("SALDO DISPONIBLE", 156, 45);
+      pdf.text("DINERO BASE", 20, 47);
+      pdf.text("BENEFICIOS TOTALES", 66, 47);
+      pdf.text("GASTOS TOTALES", 118, 47);
+      pdf.text("SALDO DISPONIBLE", 156, 47);
 
       pdf.setFontSize(11);
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(15, 23, 42);
-      pdf.text(formatCurrency(base), 20, 53);
+      pdf.text(formatCurrency(base), 20, 55);
       pdf.setTextColor(5, 150, 105);
-      pdf.text("+" + formatCurrency(ingresos), 66, 53);
+      pdf.text("+" + formatCurrency(totalIngresosGlobal), 66, 55);
       pdf.setTextColor(225, 29, 72);
-      pdf.text("-" + formatCurrency(gastos), 118, 53);
-      pdf.setTextColor(disponible < 0 ? 225 : 15, disponible < 0 ? 29 : 23, disponible < 0 ? 72 : 42);
-      pdf.text(formatCurrency(disponible), 156, 53);
+      pdf.text("-" + formatCurrency(totalGastosGlobal), 118, 55);
+      pdf.setTextColor(disponibleGlobal < 0 ? 225 : 15, disponibleGlobal < 0 ? 29 : 23, disponibleGlobal < 0 ? 72 : 42);
+      pdf.text(formatCurrency(disponibleGlobal), 156, 55);
 
       let ticketCounter = 0;
       const ticketsAnnex = [];
 
-      const rows = activeMovements.map((m) => {
+      const rows = listToExport.map((m) => {
         let ticketLabel = "No";
         if (m.ticketDataUrl) {
           ticketCounter++;
@@ -1315,9 +2011,9 @@
       });
 
       pdf.autoTable({
-        startY: 66,
+        startY: 68,
         head: [["Fecha", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
-        body: rows.length ? rows : [["-", "-", "-", "Sin movimientos registrados", "-", "0,00 €"]],
+        body: rows.length ? rows : [["-", "-", "-", "Sin movimientos en este filtro", "-", "0,00 €"]],
         styles: { fontSize: 8.5, cellPadding: 2.8 },
         headStyles: { fillColor: [15, 23, 42], textColor: 255 },
         columnStyles: {
@@ -1368,14 +2064,23 @@
       pdf.save(`Presupuesto_${safeName}.pdf`);
     }
 
-    // Exponer funciones globales para botones HTML
+    // Exponer funciones globales para los eventos onclick / onchange del HTML
+    window.toggleDarkMode = toggleDarkMode;
     window.switchAuthTab = switchAuthTab;
     window.switchActiveAccount = switchActiveAccount;
     window.setMovementType = setMovementType;
     window.clearPendingTicket = clearPendingTicket;
+    window.onFilterChange = onFilterChange;
+    window.clearSearchInput = clearSearchInput;
+    window.resetHistoryFilters = resetHistoryFilters;
     window.renderMovements = renderMovements;
+    window.openEditMovementModal = openEditMovementModal;
+    window.closeEditMovementModal = closeEditMovementModal;
+    window.setEditMovementType = setEditMovementType;
+    window.clearEditTicket = clearEditTicket;
     window.deleteMovement = deleteMovement;
     window.viewTicket = viewTicket;
+    window.previewRawImage = previewRawImage;
     window.closeTicketModal = closeTicketModal;
     window.openBaseModal = openBaseModal;
     window.closeBaseModal = closeBaseModal;
