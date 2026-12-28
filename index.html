@@ -29,20 +29,12 @@
         <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">!</div>
         <div>
           <h1 class="text-lg font-bold">Falta conectar tus claves de Firebase</h1>
-          <p class="text-xs text-slate-400">Edita el bloque <code class="text-amber-300">firebaseConfig</code> al principio de <code class="text-amber-300">index.html</code></p>
+          <p class="text-xs text-slate-400">Edita el bloque <code class="text-amber-300">firebaseConfig</code> en <code class="text-amber-300">index.html</code></p>
         </div>
       </div>
       <p class="text-sm text-slate-300 leading-relaxed">
-        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los que te da la consola de Firebase al registrar tu aplicación web.
+        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los de tu aplicación web.
       </p>
-      <pre class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto border border-slate-700">const firebaseConfig = {
-  apiKey: "AIzaSy...",
-  authDomain: "tu-proyecto.firebaseapp.com",
-  projectId: "tu-proyecto",
-  storageBucket: "tu-proyecto.firebasestorage.app",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
-};</pre>
     </div>
   </div>
 
@@ -55,108 +47,119 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. CONFIGURACIÓN INICIAL (PRIMERA VEZ EN LA BASE DE DATOS)            -->
+  <!-- 3. PANTALLA DE ACCESO Y REGISTRO PERSONAL (MULTIDISPOSITIVO Y PRIVADO)-->
   <!-- ===================================================================== -->
-  <div id="firstRunScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
     <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
       <div>
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Configuración inicial</span>
-        <h1 class="text-xl font-bold text-slate-900">Bienvenido a tu Gestor</h1>
-        <p class="text-sm text-slate-500 mt-1">Crea el PIN de administrador para controlar los perfiles y registra al primer usuario autorizado.</p>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Multidispositivo</span>
+        <h1 class="text-xl font-bold text-slate-900">Gestor de Presupuesto</h1>
+        <p class="text-xs text-slate-500 mt-1">Entra con tus mismas credenciales en tu móvil, ordenador o tablet al mismo tiempo. Solo verás y gestionarás tus propias cuentas.</p>
       </div>
 
-      <form id="firstRunForm" class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Admin (4 dígitos)</label>
-            <input type="password" id="initPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Ej. 2580"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar PIN</label>
-            <input type="password" id="initPinConfirm" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Repite PIN"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-        </div>
+      <!-- Pestañas Iniciar sesión / Crear cuenta -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+          class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition">
+          Iniciar sesión
+        </button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+          class="py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition">
+          Crear mi cuenta
+        </button>
+      </div>
 
-        <hr class="border-slate-200" />
-
+      <!-- Formulario Iniciar Sesión -->
+      <form id="loginForm" class="space-y-3.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
-            <input type="text" id="initNombre" required placeholder="Ej. Daniel"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="loginNombre" required placeholder="Ej. Daniel"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
-            <input type="text" id="initApellidos" required placeholder="Ej. Romero"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="loginApellidos" required placeholder="Ej. Romero"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Dinero base inicial (€)</label>
-          <input type="number" id="initBase" step="0.01" value="0" required
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="loginPinWrap">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Tu PIN o contraseña personal</label>
+          </div>
+          <input type="password" id="loginPin" required placeholder="Introduce tu PIN o clave"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <label class="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
-          <input type="checkbox" id="initLinkHere" checked class="w-4 h-4 text-emerald-600 rounded" />
-          <span>Vincular este dispositivo a este perfil (máx. 1 usuario por equipo)</span>
-        </label>
+        <!-- Bloque que solo aparece si es un perfil de la versión anterior sin clave propia aún -->
+        <div id="claimLegacyPinBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2.5">
+          <p class="text-xs text-amber-800 font-medium leading-relaxed">
+            Hemos encontrado tu perfil anterior. Elige ahora un PIN o contraseña personal para usarlo en todos tus dispositivos:
+          </p>
+          <input type="password" id="claimNewPin" minlength="4" placeholder="Crea tu PIN o clave (mín. 4 caracteres)"
+            class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
 
-        <p id="firstRunError" class="hidden text-xs text-rose-600 font-medium"></p>
+        <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
 
-        <button type="submit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
-          Guardar y comenzar
+        <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+          Entrar en mis cuentas
+        </button>
+      </form>
+
+      <!-- Formulario Crear Cuenta Nueva -->
+      <form id="registerForm" class="hidden space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <input type="text" id="regNombre" required placeholder="Tu nombre"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+            <input type="text" id="regApellidos" required placeholder="Tus apellidos"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PIN o contraseña</label>
+            <input type="password" id="regPin" minlength="4" required placeholder="Mín. 4 caracteres"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Repite PIN / clave</label>
+            <input type="password" id="regPinConfirm" minlength="4" required placeholder="Confirmar"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la cuenta</label>
+            <input type="text" id="regLabel" value="Principal" required placeholder="Ej. Principal, Ahorros"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dinero base inicial (€)</label>
+            <input type="number" id="regBase" step="0.01" value="0" required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <p id="registerError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
+
+        <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+          Crear mi cuenta y entrar
         </button>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 4. PANTALLA DE ACCESO (DISPOSITIVO SIN PERFIL VINCULADO)              -->
-  <!-- ===================================================================== -->
-  <div id="accessScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full mb-2">Dispositivo no vinculado</span>
-          <h1 class="text-xl font-bold text-slate-900">Acceso de Usuario Registrado</h1>
-          <p class="text-xs text-slate-500 mt-1">Introduce tu nombre y apellidos exactos. Solo puede haber 1 usuario activo en este dispositivo.</p>
-        </div>
-      </div>
-
-      <form id="accessForm" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
-          <input type="text" id="loginNombre" required placeholder="Tu nombre registrado"
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
-          <input type="text" id="loginApellidos" required placeholder="Tus apellidos registrados"
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-
-        <p id="accessError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
-
-        <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
-          Vincular a este dispositivo y entrar
-        </button>
-      </form>
-
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span>ID Equipo: <code id="accessDeviceCode" class="font-mono text-slate-700"></code></span>
-        <button type="button" onclick="openAdminModal()" class="text-slate-800 font-semibold hover:underline">
-          Administrar perfiles (PIN)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 5. PANEL PRINCIPAL DE LA APLICACIÓN                                   -->
+  <!-- 4. PANEL PRINCIPAL DE LA APLICACIÓN                                   -->
   <!-- ===================================================================== -->
   <div id="appScreen" class="hidden pb-12">
     <!-- Cabecera -->
@@ -167,23 +170,32 @@
             --
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h1 class="font-bold text-sm sm:text-base leading-tight" id="activeUserName">Usuario</h1>
+              <span id="activeAccountBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-medium">Principal</span>
               <span id="syncIndicator" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
             </div>
-            <p class="text-[11px] text-slate-400">Perfil vinculado exclusivamente a este dispositivo</p>
+            <p class="text-[11px] text-slate-400">Sesión activa en tus dispositivos · Solo ves cuentas a tu nombre</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
+          <!-- Selector rápido si tienes más de 1 cuenta con tu propio nombre -->
+          <select id="quickAccountSelect" onchange="switchActiveAccount(this.value)"
+            class="hidden text-xs bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </select>
+
           <button id="installPwaBtn" type="button" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
             Instalar App
           </button>
           <button type="button" onclick="exportToPDF()" class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition">
             Descargar PDF
           </button>
-          <button type="button" onclick="openAdminModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
-            Administrar perfiles
+          <button type="button" onclick="openMyAccountsModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
+            Mis cuentas
+          </button>
+          <button type="button" onclick="logoutSession()" class="text-xs text-slate-300 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-lg transition">
+            Salir
           </button>
         </div>
       </div>
@@ -316,7 +328,7 @@
   <div id="baseModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 class="text-base font-bold text-slate-900">Ajustar Dinero Base</h3>
-      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos.</p>
+      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos en esta cuenta.</p>
       <input type="number" id="modalBaseInput" step="0.01"
         class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       <div class="flex justify-end gap-2">
@@ -347,62 +359,46 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: ADMINISTRACIÓN DE PERFILES (CON PIN)                           -->
+  <!-- MODAL: MIS CUENTAS PERSONALES (SOLO LAS QUE TIENEN TU NOMBRE)         -->
   <!-- ===================================================================== -->
-  <div id="adminModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-4">
+  <div id="myAccountsModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Administración de Perfiles</h3>
-          <p class="text-xs text-slate-500">Solo usuarios registrados · Máximo 1 usuario por dispositivo</p>
+          <h3 class="text-base font-bold text-slate-900">Mis Cuentas (<span id="modalOwnerName"></span>)</h3>
+          <p class="text-xs text-slate-500">Solo se muestran y gestionan las cuentas asociadas a tu nombre y PIN</p>
         </div>
-        <button type="button" onclick="closeAdminModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
+        <button type="button" onclick="closeMyAccountsModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
       </div>
 
-      <!-- Paso 1: Verificar PIN -->
-      <div id="adminPinGate" class="space-y-3 py-2">
-        <label class="block text-xs font-semibold text-slate-700">Introduce el PIN de administrador (4 dígitos)</label>
-        <div class="flex gap-2">
-          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" placeholder="••••"
-            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="button" onclick="verifyAdminPin()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">
-            Desbloquear
-          </button>
+      <!-- Crear otra cuenta bajo mi mismo nombre (ej. Ahorros, Viaje, Gastos Fijos) -->
+      <form id="addOwnAccountForm" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Añadir otra cuenta a mi nombre</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input type="text" id="newOwnAccountLabel" required placeholder="Etiqueta (ej. Ahorros, Viaje, Efectivo)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          <input type="number" id="newOwnAccountBase" step="0.01" value="0" placeholder="Dinero base inicial (€)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
         </div>
-        <p id="adminPinError" class="hidden text-xs text-rose-600 font-medium">PIN incorrecto.</p>
+        <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
+          Crear cuenta personal
+        </button>
+      </form>
+
+      <!-- Listado exclusivo de las cuentas del propio usuario -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Cuentas activas con tu nombre</h4>
+        <div id="ownAccountsList" class="space-y-2"></div>
       </div>
 
-      <!-- Paso 2: Gestión completa -->
-      <div id="adminContent" class="hidden space-y-5">
-        <!-- Alta de nuevo perfil registrado -->
-        <form id="adminAddUserForm" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar nuevo usuario autorizado</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input type="text" id="newProfileNombre" required placeholder="Nombre"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-            <input type="text" id="newProfileApellidos" required placeholder="Apellidos"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-            <input type="number" id="newProfileBase" step="0.01" value="0" placeholder="Base €"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-          </div>
-          <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
-            Dar de alta perfil
-          </button>
-        </form>
-
-        <!-- Listado de perfiles y dispositivos vinculados -->
-        <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Usuarios registrados</h4>
-          <div id="adminProfilesList" class="space-y-2"></div>
-        </div>
-
-        <!-- Cambiar PIN -->
-        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs text-slate-500">Equipo actual: <code id="adminDeviceCode" class="font-mono text-slate-700"></code></span>
-          <button type="button" onclick="promptChangePin()" class="text-xs font-semibold text-slate-700 hover:underline">
-            Cambiar PIN de administrador
-          </button>
-        </div>
+      <!-- Opciones de seguridad de tus cuentas -->
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="changeOwnPin()" class="text-xs font-semibold text-slate-700 hover:underline">
+          Cambiar mi PIN / contraseña
+        </button>
+        <button type="button" onclick="logoutSession()" class="text-xs font-semibold text-rose-600 hover:underline">
+          Cerrar sesión en este navegador
+        </button>
       </div>
     </div>
   </div>
@@ -424,15 +420,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA DE FIREBASE + GESTIÓN DE DISPOSITIVO + PDF + PWA               -->
+  <!-- LÓGICA FIREBASE: MULTIDISPOSITIVO SIMULTÁNEO + PRIVACIDAD POR USUARIO -->
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore,
       doc,
-      getDoc,
-      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
@@ -440,12 +434,11 @@
       query,
       where,
       getDocs,
-      onSnapshot,
-      runTransaction
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // =========================================================================
-    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (desde Firebase Console > Web App)
+    // CONFIGURACIÓN DE FIREBASE (PROYECTO gestor-de-bolsillo)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAw9FfaCpLruSHsgeXo7H_eHZgbnwI60S4",
@@ -461,14 +454,14 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Registro del Service Worker para modo instalable (PWA)
+    // Registro del Service Worker para PWA
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Gestión del botón Instalar App (Android/Desktop Chrome & iOS Safari)
+    // Gestión del botón Instalar App
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById("installPwaBtn");
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -495,33 +488,7 @@
       installBtn.classList.add("hidden");
     });
 
-    // Identificador único y persistente por dispositivo
-    function getOrCreateDeviceId() {
-      const KEY = "gp_device_uid_v1";
-      let id = localStorage.getItem(KEY);
-      if (!id) {
-        const rand = Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
-        id = "DEV-" + rand;
-        localStorage.setItem(KEY, id);
-      }
-      return id;
-    }
-
-    function getDeviceLabel() {
-      const ua = navigator.userAgent;
-      if (/iPhone/i.test(ua)) return "iPhone";
-      if (/iPad/i.test(ua)) return "iPad";
-      if (/Android/i.test(ua)) return "Android";
-      if (/Mac/i.test(ua)) return "Mac";
-      if (/Win/i.test(ua)) return "Windows";
-      return "Navegador";
-    }
-
-    const currentDeviceId = getOrCreateDeviceId();
-    document.getElementById("accessDeviceCode").textContent = currentDeviceId;
-    document.getElementById("adminDeviceCode").textContent = currentDeviceId;
-
-    // Normalizador de nombres para buscar sin fallos por tildes o mayúsculas
+    // Utilidades de texto y hash SHA-256 para guardar la clave de forma segura
     function normalizeText(str) {
       return (str || "")
         .trim()
@@ -531,27 +498,62 @@
         .replace(/\s+/g, " ");
     }
 
+    async function hashSecret(fullNameNorm, secret) {
+      const raw = `gp_v2:${fullNameNorm}:${secret.trim()}`;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function formatCurrency(num) {
       return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(num || 0));
     }
 
-    // Categorías
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const SESSION_KEY = "gp_user_session_v2";
     const CATS_GASTO = ["Ocio", "Entretenimiento", "Ropa", "Comida", "Turismo", "Otros gastos"];
     const CATS_INGRESO = ["Beneficio", "Dinero recibido", "Reembolso", "Otros ingresos"];
 
+    let db = null;
     let currentMovType = "gasto";
     let pendingTicketDataUrl = null;
     let pendingTicketName = null;
 
-    let db = null;
-    let adminPinCache = null;
-    let adminUnlocked = false;
-    let allProfiles = [];
+    // Estado exclusivo del usuario autenticado (nunca descarga perfiles ajenos)
+    let currentSession = null; // { fullNameNorm, pinHash, nombre, apellidos, activeProfileId }
+    let myAccounts = [];       // Solo cuentas en Firestore donde fullNameNorm == currentSession.fullNameNorm
     let activeProfile = null;
     let activeMovements = [];
+    let unsubMyAccounts = null;
     let unsubMovements = null;
+    let pendingLegacyClaimNorm = null;
 
-    // (Inicialización movida al final del módulo tras registrar funciones)
+    function showScreen(screenId) {
+      ["loadingScreen", "authScreen", "appScreen"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("registerError").classList.add("hidden");
+
+      document.getElementById("tabLoginBtn").className = isLogin
+        ? "py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition"
+        : "py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("tabRegisterBtn").className = !isLogin
+        ? "py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition"
+        : "py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition";
+    }
 
     function initFirebaseApp() {
       const app = initializeApp(firebaseConfig);
@@ -560,54 +562,68 @@
       document.getElementById("movFecha").valueAsDate = new Date();
       setMovementType("gasto");
 
-      // Escuchar configuración general (PIN)
-      onSnapshot(doc(db, "config", "general"), (snap) => {
-        if (!snap.exists()) {
-          adminPinCache = null;
-          showScreen("firstRunScreen");
-        } else {
-          adminPinCache = snap.data().adminPin;
-          evaluateDeviceBinding();
+      // Comprobar si hay sesión guardada en este navegador (móvil u ordenador)
+      const savedRaw = localStorage.getItem(SESSION_KEY);
+      if (savedRaw) {
+        try {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.fullNameNorm && parsed.pinHash) {
+            startUserRealtimeSync(parsed);
+            return;
+          }
+        } catch (_) {
+          localStorage.removeItem(SESSION_KEY);
         }
-      }, (err) => {
-        console.error("Error leyendo configuración:", err);
-        alert("Error conectando con Firestore. Revisa que Firestore esté creado y con reglas activas.");
-      });
-
-      // Escuchar lista de perfiles en tiempo real
-      onSnapshot(collection(db, "profiles"), (snap) => {
-        allProfiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        evaluateDeviceBinding();
-        if (adminUnlocked) renderAdminProfiles();
-      });
+      }
+      showScreen("authScreen");
     }
 
-    function showScreen(screenId) {
-      ["loadingScreen", "firstRunScreen", "accessScreen", "appScreen"].forEach((id) => {
-        document.getElementById(id).classList.toggle("hidden", id !== screenId);
-      });
+    function saveSessionLocally(sess) {
+      currentSession = sess;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
     }
 
-    function evaluateDeviceBinding() {
-      if (adminPinCache === null) return; // Aún en configuración inicial
+    // Suscribirse ÚNICAMENTE a los documentos que tienen el nombre del usuario actual
+    function startUserRealtimeSync(sessionObj) {
+      currentSession = sessionObj;
+      if (unsubMyAccounts) unsubMyAccounts();
 
-      const boundProfile = allProfiles.find((p) => p.linkedDeviceId === currentDeviceId);
+      const q = query(collection(db, "profiles"), where("fullNameNorm", "==", sessionObj.fullNameNorm));
+      unsubMyAccounts = onSnapshot(q, (snap) => {
+        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-      if (boundProfile) {
-        const changedProfile = !activeProfile || activeProfile.id !== boundProfile.id;
-        activeProfile = boundProfile;
+        // Filtrar cuentas verificadas con su pinHash
+        const validAccounts = docs.filter((acc) => acc.pinHash === sessionObj.pinHash);
+
+        if (validAccounts.length === 0) {
+          // Si cambió el PIN desde otro dispositivo o borró todas sus cuentas, pedir login de nuevo
+          logoutSession();
+          return;
+        }
+
+        myAccounts = validAccounts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        // Elegir la cuenta activa guardada o la primera por defecto
+        let chosen = myAccounts.find((a) => a.id === currentSession.activeProfileId) || myAccounts[0];
+        const profileChanged = !activeProfile || activeProfile.id !== chosen.id;
+        activeProfile = chosen;
+
+        if (currentSession.activeProfileId !== chosen.id) {
+          saveSessionLocally({ ...currentSession, activeProfileId: chosen.id });
+        }
+
         showScreen("appScreen");
         renderProfileHeaderAndStats();
-        if (changedProfile) subscribeToProfileMovements(boundProfile.id);
-      } else {
-        activeProfile = null;
-        if (unsubMovements) {
-          unsubMovements();
-          unsubMovements = null;
+        renderOwnAccountsModalList();
+
+        if (profileChanged) {
+          subscribeToProfileMovements(chosen.id);
         }
-        activeMovements = [];
-        showScreen("accessScreen");
-      }
+      }, (err) => {
+        console.error("Error sincronizando tus cuentas:", err);
+        alert("No se pudo conectar con Firestore. Revisa tu conexión.");
+        showScreen("authScreen");
+      });
     }
 
     function subscribeToProfileMovements(profileId) {
@@ -626,97 +642,238 @@
     }
 
     // =========================================================================
-    // CONFIGURACIÓN INICIAL (PRIMER USO)
+    // INICIO DE SESIÓN (COMPATIBLE CON PERFILES ANTERIORES Y MULTIDISPOSITIVO)
     // =========================================================================
-    document.getElementById("firstRunForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pin = document.getElementById("initPin").value.trim();
-      const pin2 = document.getElementById("initPinConfirm").value.trim();
-      const nombre = document.getElementById("initNombre").value.trim();
-      const apellidos = document.getElementById("initApellidos").value.trim();
-      const base = parseFloat(document.getElementById("initBase").value) || 0;
-      const linkHere = document.getElementById("initLinkHere").checked;
-      const errEl = document.getElementById("firstRunError");
-
-      if (!/^\d{4}$/.test(pin) || pin !== pin2) {
-        errEl.textContent = "El PIN debe tener exactamente 4 números y coincidir en ambos campos.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-      errEl.classList.add("hidden");
-
-      await setDoc(doc(db, "config", "general"), {
-        adminPin: pin,
-        createdAt: Date.now()
-      });
-
-      await addDoc(collection(db, "profiles"), {
-        nombre,
-        apellidos,
-        fullNameNorm: normalizeText(nombre + " " + apellidos),
-        dineroBase: base,
-        linkedDeviceId: linkHere ? currentDeviceId : null,
-        linkedDeviceLabel: linkHere ? getDeviceLabel() : null,
-        createdAt: Date.now()
-      });
-    });
-
-    // =========================================================================
-    // ACCESO Y VINCULACIÓN ESTRICTA 1 USUARIO <-> 1 DISPOSITIVO
-    // =========================================================================
-    document.getElementById("accessForm").addEventListener("submit", async (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nombre = document.getElementById("loginNombre").value.trim();
       const apellidos = document.getElementById("loginApellidos").value.trim();
-      const targetNorm = normalizeText(nombre + " " + apellidos);
-      const errEl = document.getElementById("accessError");
+      const pinInput = document.getElementById("loginPin").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLoginSubmit");
       errEl.classList.add("hidden");
 
-      const candidate = allProfiles.find((p) => p.fullNameNorm === targetNorm);
-      if (!candidate) {
-        errEl.textContent = "No figura ningún usuario registrado con ese nombre y apellidos. Solicita el alta al administrador.";
-        errEl.classList.remove("hidden");
-        return;
-      }
+      const targetNorm = normalizeText(nombre + " " + apellidos);
+      if (!targetNorm) return;
+
+      btn.disabled = true;
+      btn.textContent = "Comprobando...";
 
       try {
-        await runTransaction(db, async (tx) => {
-          const profRef = doc(db, "profiles", candidate.id);
-          const profSnap = await tx.get(profRef);
-          if (!profSnap.exists()) throw new Error("El perfil ya no existe.");
-          const data = profSnap.data();
+        // Consultar exclusivamente las cuentas con ese nombre y apellidos
+        const q = query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm));
+        const snap = await getDocs(q);
 
-          if (data.linkedDeviceId && data.linkedDeviceId !== currentDeviceId) {
-            throw new Error("Este usuario ya tiene sesión vinculada en otro dispositivo (" + (data.linkedDeviceLabel || data.linkedDeviceId) + "). El administrador debe desvincularlo primero.");
+        if (snap.empty) {
+          errEl.textContent = "No existe ninguna cuenta con ese nombre y apellidos. Ve a la pestaña «Crear mi cuenta» para registrarte.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const userDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const legacyDocs = userDocs.filter((d) => !d.pinHash);
+
+        // Migración suave: si el perfil venía de la versión anterior (sin pinHash personal)
+        if (legacyDocs.length === userDocs.length) {
+          const claimBox = document.getElementById("claimLegacyPinBox");
+          const claimInput = document.getElementById("claimNewPin");
+
+          if (pendingLegacyClaimNorm !== targetNorm) {
+            pendingLegacyClaimNorm = targetNorm;
+            document.getElementById("loginPinWrap").classList.add("hidden");
+            document.getElementById("loginPin").required = false;
+            claimBox.classList.remove("hidden");
+            claimInput.required = true;
+            claimInput.focus();
+            btn.textContent = "Guardar mi nuevo PIN y entrar";
+            return;
+          } else {
+            const newPin = claimInput.value.trim();
+            if (newPin.length < 4) {
+              errEl.textContent = "Elige un PIN o contraseña de al menos 4 caracteres.";
+              errEl.classList.remove("hidden");
+              return;
+            }
+            const newHash = await hashSecret(targetNorm, newPin);
+            for (const lDoc of legacyDocs) {
+              await updateDoc(doc(db, "profiles", lDoc.id), {
+                pinHash: newHash,
+                accountLabel: lDoc.accountLabel || "Principal",
+                linkedDeviceId: null,
+                linkedDeviceLabel: null
+              });
+            }
+            // Restaurar interfaz del formulario login
+            pendingLegacyClaimNorm = null;
+            claimBox.classList.add("hidden");
+            claimInput.required = false;
+            claimInput.value = "";
+            document.getElementById("loginPinWrap").classList.remove("hidden");
+            document.getElementById("loginPin").required = true;
+
+            const sessionData = {
+              fullNameNorm: targetNorm,
+              pinHash: newHash,
+              nombre: legacyDocs[0].nombre,
+              apellidos: legacyDocs[0].apellidos,
+              activeProfileId: legacyDocs[0].id
+            };
+            saveSessionLocally(sessionData);
+            startUserRealtimeSync(sessionData);
+            return;
           }
+        }
 
-          // Verificar que este dispositivo no tenga ya otro usuario asignado
-          const alreadyHere = allProfiles.find((p) => p.linkedDeviceId === currentDeviceId && p.id !== candidate.id);
-          if (alreadyHere) {
-            throw new Error("Este dispositivo ya está ocupado por otro perfil.");
-          }
+        // Verificación normal con PIN/contraseña en cualquier número de dispositivos
+        const candidateHash = await hashSecret(targetNorm, pinInput);
+        const matched = userDocs.filter((d) => d.pinHash === candidateHash);
 
-          tx.update(profRef, {
-            linkedDeviceId: currentDeviceId,
-            linkedDeviceLabel: getDeviceLabel()
-          });
-        });
-        document.getElementById("accessForm").reset();
+        if (matched.length === 0) {
+          errEl.textContent = "El PIN o contraseña no coincide con el de tu cuenta.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const first = matched[0];
+        const sessionData = {
+          fullNameNorm: targetNorm,
+          pinHash: candidateHash,
+          nombre: first.nombre,
+          apellidos: first.apellidos,
+          activeProfileId: first.id
+        };
+        document.getElementById("loginForm").reset();
+        saveSessionLocally(sessionData);
+        startUserRealtimeSync(sessionData);
       } catch (err) {
-        errEl.textContent = err.message || "No se pudo vincular el dispositivo.";
+        console.error(err);
+        errEl.textContent = "Error al conectar con la base de datos.";
         errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        if (!pendingLegacyClaimNorm) btn.textContent = "Entrar en mis cuentas";
       }
     });
 
     // =========================================================================
-    // ESTADÍSTICAS Y FORMULARIO DE MOVIMIENTOS
+    // CREACIÓN DE CUENTA PERSONAL NUEVA
     // =========================================================================
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("regNombre").value.trim();
+      const apellidos = document.getElementById("regApellidos").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+      const pin2 = document.getElementById("regPinConfirm").value.trim();
+      const label = document.getElementById("regLabel").value.trim() || "Principal";
+      const base = parseFloat(document.getElementById("regBase").value) || 0;
+      const errEl = document.getElementById("registerError");
+      const btn = document.getElementById("btnRegisterSubmit");
+      errEl.classList.add("hidden");
+
+      if (pin.length < 4 || pin !== pin2) {
+        errEl.textContent = "La clave debe tener al menos 4 caracteres y coincidir en ambos campos.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const targetNorm = normalizeText(nombre + " " + apellidos);
+      btn.disabled = true;
+      btn.textContent = "Creando cuenta...";
+
+      try {
+        // Evitar que alguien registre o pise un nombre que ya pertenece a otra persona con otro PIN
+        const existingSnap = await getDocs(query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm)));
+        const pinHash = await hashSecret(targetNorm, pin);
+
+        if (!existingSnap.empty) {
+          const existingDocs = existingSnap.docs.map((d) => d.data());
+          const sameOwner = existingDocs.every((d) => d.pinHash && d.pinHash === pinHash);
+          if (!sameOwner) {
+            errEl.textContent = "Ya existe un usuario registrado con ese nombre y apellidos. Si eres tú, entra desde «Iniciar sesión».";
+            errEl.classList.remove("hidden");
+            return;
+          }
+        }
+
+        const newDocRef = await addDoc(collection(db, "profiles"), {
+          nombre,
+          apellidos,
+          fullNameNorm: targetNorm,
+          pinHash,
+          accountLabel: label,
+          dineroBase: base,
+          createdAt: Date.now()
+        });
+
+        document.getElementById("registerForm").reset();
+        document.getElementById("regLabel").value = "Principal";
+        document.getElementById("regBase").value = "0";
+
+        const sessionData = {
+          fullNameNorm: targetNorm,
+          pinHash,
+          nombre,
+          apellidos,
+          activeProfileId: newDocRef.id
+        };
+        saveSessionLocally(sessionData);
+        startUserRealtimeSync(sessionData);
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = "No se pudo crear la cuenta en Firebase.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Crear mi cuenta y entrar";
+      }
+    });
+
+    function logoutSession() {
+      if (unsubMyAccounts) { unsubMyAccounts(); unsubMyAccounts = null; }
+      if (unsubMovements) { unsubMovements(); unsubMovements = null; }
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      myAccounts = [];
+      activeProfile = null;
+      activeMovements = [];
+      closeMyAccountsModal();
+      showScreen("authScreen");
+    }
+
+    // =========================================================================
+    // CABECERA, CAMBIO ENTRE TUS PROPIAS CUENTAS Y ESTADÍSTICAS
+    // =========================================================================
+    function switchActiveAccount(profileId) {
+      const target = myAccounts.find((a) => a.id === profileId);
+      if (!target || !currentSession) return;
+      activeProfile = target;
+      saveSessionLocally({ ...currentSession, activeProfileId: target.id });
+      renderProfileHeaderAndStats();
+      renderOwnAccountsModalList();
+      subscribeToProfileMovements(target.id);
+    }
+
     function renderProfileHeaderAndStats() {
       if (!activeProfile) return;
       const full = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      const accLabel = activeProfile.accountLabel || "Principal";
       document.getElementById("activeUserName").textContent = full;
+      document.getElementById("activeAccountBadge").textContent = accLabel;
       const initials = ((activeProfile.nombre[0] || "") + (activeProfile.apellidos[0] || "")).toUpperCase();
       document.getElementById("userInitials").textContent = initials;
+
+      // Mostrar selector rápido solo si el usuario tiene 2 o más cuentas a su nombre
+      const quickSelect = document.getElementById("quickAccountSelect");
+      if (myAccounts.length > 1) {
+        quickSelect.classList.remove("hidden");
+        quickSelect.innerHTML = myAccounts.map((acc) => {
+          const lbl = escapeHtml(acc.accountLabel || "Principal");
+          const sel = acc.id === activeProfile.id ? "selected" : "";
+          return `<option value="${acc.id}" ${sel}>Cuenta: ${lbl}</option>`;
+        }).join("");
+      } else {
+        quickSelect.classList.add("hidden");
+      }
 
       const base = Number(activeProfile.dineroBase || 0);
       const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((acc, m) => acc + Number(m.importe || 0), 0);
@@ -746,9 +903,9 @@
         btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
         select.innerHTML = CATS_INGRESO.map((c) => `<option value="${c}">${c}</option>`).join("");
       }
-    };
+    }
 
-    // Compresión de imágenes y primera página de PDF para guardarlas en Firestore con ligereza
+    // Compresión ligera para tickets e imágenes PDF
     async function compressImageElement(imgSource, maxSide = 1100, quality = 0.72) {
       const w = imgSource.naturalWidth || imgSource.width;
       const h = imgSource.naturalHeight || imgSource.height;
@@ -824,7 +981,7 @@
       pendingTicketName = null;
       document.getElementById("movTicket").value = "";
       document.getElementById("ticketPreviewBox").classList.add("hidden");
-    };
+    }
 
     document.getElementById("movementForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -834,7 +991,7 @@
       const importe = parseFloat(document.getElementById("movImporte").value);
       const fecha = document.getElementById("movFecha").value;
       const categoria = document.getElementById("movCategoria").value;
-      const concepto = document.getElementById("movConcepto").value.trim(); // Opcional
+      const concepto = document.getElementById("movConcepto").value.trim();
 
       if (!importe || importe <= 0 || !fecha) return;
 
@@ -849,7 +1006,7 @@
           categoria,
           importe,
           fecha,
-          concepto, // puede ir vacío ""
+          concepto,
           ticketDataUrl: pendingTicketDataUrl || null,
           ticketName: pendingTicketName || null,
           createdAt: Date.now()
@@ -925,20 +1082,12 @@
           </div>
         `;
       }).join("");
-    };
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     async function deleteMovement(id) {
       if (!confirm("¿Eliminar este movimiento?")) return;
       await deleteDoc(doc(db, "movements", id));
-    };
+    }
 
     function viewTicket(movId) {
       const mov = activeMovements.find((m) => m.id === movId);
@@ -948,11 +1097,11 @@
       document.getElementById("ticketDownloadLink").href = mov.ticketDataUrl;
       document.getElementById("ticketDownloadLink").download = `ticket_${mov.fecha}_${mov.categoria}.jpg`;
       document.getElementById("ticketModal").classList.remove("hidden");
-    };
+    }
 
     function closeTicketModal() {
       document.getElementById("ticketModal").classList.add("hidden");
-    };
+    }
 
     // =========================================================================
     // DINERO BASE
@@ -961,173 +1110,143 @@
       if (!activeProfile) return;
       document.getElementById("modalBaseInput").value = activeProfile.dineroBase || 0;
       document.getElementById("baseModal").classList.remove("hidden");
-    };
+    }
 
     function closeBaseModal() {
       document.getElementById("baseModal").classList.add("hidden");
-    };
+    }
 
     async function saveBaseAmount() {
       if (!activeProfile) return;
       const val = parseFloat(document.getElementById("modalBaseInput").value) || 0;
       await updateDoc(doc(db, "profiles", activeProfile.id), { dineroBase: val });
       closeBaseModal();
-    };
+    }
 
     // =========================================================================
-    // PANEL DE ADMINISTRACIÓN DE PERFILES (PIN)
+    // PANEL PRIVADO "MIS CUENTAS" (SOLO CUENTAS CON TU NOMBRE Y TU PIN)
     // =========================================================================
-    function openAdminModal() {
-      adminUnlocked = false;
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminPinError").classList.add("hidden");
-      document.getElementById("adminPinGate").classList.remove("hidden");
-      document.getElementById("adminContent").classList.add("hidden");
-      document.getElementById("adminModal").classList.remove("hidden");
-    };
+    function openMyAccountsModal() {
+      if (!activeProfile) return;
+      document.getElementById("modalOwnerName").textContent = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      renderOwnAccountsModalList();
+      document.getElementById("myAccountsModal").classList.remove("hidden");
+    }
 
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
-    };
+    function closeMyAccountsModal() {
+      document.getElementById("myAccountsModal").classList.add("hidden");
+    }
 
-    function verifyAdminPin() {
-      const input = document.getElementById("adminPinInput").value.trim();
-      if (input === adminPinCache) {
-        adminUnlocked = true;
-        document.getElementById("adminPinGate").classList.add("hidden");
-        document.getElementById("adminContent").classList.remove("hidden");
-        renderAdminProfiles();
-      } else {
-        document.getElementById("adminPinError").classList.remove("hidden");
-      }
-    };
-
-    document.getElementById("adminAddUserForm").addEventListener("submit", async (e) => {
+    document.getElementById("addOwnAccountForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nombre = document.getElementById("newProfileNombre").value.trim();
-      const apellidos = document.getElementById("newProfileApellidos").value.trim();
-      const base = parseFloat(document.getElementById("newProfileBase").value) || 0;
-      const norm = normalizeText(nombre + " " + apellidos);
+      if (!currentSession || !activeProfile) return;
+      const label = document.getElementById("newOwnAccountLabel").value.trim();
+      const base = parseFloat(document.getElementById("newOwnAccountBase").value) || 0;
+      if (!label) return;
 
-      if (allProfiles.some((p) => p.fullNameNorm === norm)) {
-        alert("Ya existe un perfil registrado con ese mismo nombre y apellidos.");
+      if (myAccounts.some((a) => normalizeText(a.accountLabel || "Principal") === normalizeText(label))) {
+        alert("Ya tienes una cuenta con esa etiqueta. Elige un nombre distinto (por ejemplo, Ahorros o Viajes).");
         return;
       }
 
-      await addDoc(collection(db, "profiles"), {
-        nombre,
-        apellidos,
-        fullNameNorm: norm,
+      const newRef = await addDoc(collection(db, "profiles"), {
+        nombre: activeProfile.nombre,
+        apellidos: activeProfile.apellidos,
+        fullNameNorm: currentSession.fullNameNorm,
+        pinHash: currentSession.pinHash,
+        accountLabel: label,
         dineroBase: base,
-        linkedDeviceId: null,
-        linkedDeviceLabel: null,
         createdAt: Date.now()
       });
 
       e.target.reset();
-      document.getElementById("newProfileBase").value = "0";
+      document.getElementById("newOwnAccountBase").value = "0";
+      switchActiveAccount(newRef.id);
     });
 
-    function renderAdminProfiles() {
-      const container = document.getElementById("adminProfilesList");
-      const thisDeviceOccupied = allProfiles.some((p) => p.linkedDeviceId === currentDeviceId);
+    function renderOwnAccountsModalList() {
+      const container = document.getElementById("ownAccountsList");
+      if (!container || !activeProfile) return;
 
-      container.innerHTML = allProfiles.map((p) => {
-        const isHere = p.linkedDeviceId === currentDeviceId;
-        const isElsewhere = p.linkedDeviceId && !isHere;
+      container.innerHTML = myAccounts.map((acc) => {
+        const isCurrent = acc.id === activeProfile.id;
+        const lbl = escapeHtml(acc.accountLabel || "Principal");
+        const badge = isCurrent
+          ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">En uso ahora</span>`
+          : `<button type="button" onclick="switchActiveAccount('${acc.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Usar esta cuenta</button>`;
 
-        let badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Sin dispositivo (Libre)</span>`;
-        if (isHere) badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">Vinculado a este equipo</span>`;
-        if (isElsewhere) badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-medium">Vinculado a ${escapeHtml(p.linkedDeviceLabel || "otro equipo")} (${escapeHtml(p.linkedDeviceId)})</span>`;
-
-        const unlinkBtn = p.linkedDeviceId
-          ? `<button type="button" onclick="adminUnlinkDevice('${p.id}')" class="text-xs text-amber-700 font-semibold hover:underline">Desvincular equipo</button>`
-          : (!thisDeviceOccupied
-              ? `<button type="button" onclick="adminLinkHere('${p.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Vincular aquí</button>`
-              : "");
+        const deleteBtn = myAccounts.length > 1
+          ? `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-600 hover:underline">Eliminar</button>`
+          : `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-500 hover:underline">Borrar mi usuario</button>`;
 
         return `
-          <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="space-y-1">
-              <p class="text-sm font-bold text-slate-900">${escapeHtml(p.nombre)} ${escapeHtml(p.apellidos)}</p>
-              <div class="flex items-center gap-2 flex-wrap">
-                ${badge}
-                <span class="text-xs text-slate-400">Base: ${formatCurrency(p.dineroBase)}</span>
+          <div class="p-3 rounded-xl border ${isCurrent ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-bold text-slate-900">${lbl}</p>
+                ${isCurrent ? badge : ''}
               </div>
+              <p class="text-xs text-slate-500">${escapeHtml(acc.nombre)} ${escapeHtml(acc.apellidos)} · Base: ${formatCurrency(acc.dineroBase)}</p>
             </div>
             <div class="flex items-center gap-3">
-              ${unlinkBtn}
-              <button type="button" onclick="adminEditName('${p.id}')" class="text-xs text-slate-600 hover:underline">Editar</button>
-              <button type="button" onclick="adminDeleteProfile('${p.id}')" class="text-xs text-rose-600 hover:underline">Eliminar</button>
+              ${!isCurrent ? badge : ''}
+              <button type="button" onclick="renameOwnAccount('${acc.id}')" class="text-xs text-slate-600 hover:underline">Renombrar</button>
+              ${deleteBtn}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function adminUnlinkDevice(profileId) {
-      if (!confirm("¿Desvincular el dispositivo de este usuario? Quedará libre para acceder de nuevo.")) return;
-      await updateDoc(doc(db, "profiles", profileId), {
-        linkedDeviceId: null,
-        linkedDeviceLabel: null
+    async function renameOwnAccount(accountId) {
+      const acc = myAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      const nuevoLabel = prompt("Nombre o etiqueta de esta cuenta (ej. Principal, Ahorros, Viaje):", acc.accountLabel || "Principal");
+      if (!nuevoLabel || !nuevoLabel.trim()) return;
+      await updateDoc(doc(db, "profiles", accountId), {
+        accountLabel: nuevoLabel.trim()
       });
-    };
+    }
 
-    async function adminLinkHere(profileId) {
-      if (allProfiles.some((p) => p.linkedDeviceId === currentDeviceId)) {
-        alert("Este dispositivo ya tiene un usuario vinculado. Desvincúlalo primero.");
-        return;
-      }
-      await updateDoc(doc(db, "profiles", profileId), {
-        linkedDeviceId: currentDeviceId,
-        linkedDeviceLabel: getDeviceLabel()
-      });
-    };
+    async function deleteOwnAccount(accountId) {
+      const acc = myAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      const isLast = myAccounts.length === 1;
+      const msg = isLast
+        ? `¿Seguro que quieres eliminar tu cuenta "${acc.accountLabel || 'Principal'}" y todos sus movimientos? Se cerrará tu sesión.`
+        : `¿Eliminar tu cuenta "${acc.accountLabel || 'Principal'}" y todos los movimientos asociados a ella?`;
 
-    async function adminEditName(profileId) {
-      const prof = allProfiles.find((p) => p.id === profileId);
-      if (!prof) return;
-      const nuevoNombre = prompt("Nombre:", prof.nombre);
-      if (!nuevoNombre) return;
-      const nuevosApellidos = prompt("Apellidos:", prof.apellidos);
-      if (!nuevosApellidos) return;
-      const norm = normalizeText(nuevoNombre + " " + nuevosApellidos);
-      if (allProfiles.some((p) => p.id !== profileId && p.fullNameNorm === norm)) {
-        alert("Ya existe otro usuario con ese nombre y apellidos.");
-        return;
-      }
-      await updateDoc(doc(db, "profiles", profileId), {
-        nombre: nuevoNombre.trim(),
-        apellidos: nuevosApellidos.trim(),
-        fullNameNorm: norm
-      });
-    };
+      if (!confirm(msg)) return;
 
-    async function adminDeleteProfile(profileId) {
-      const prof = allProfiles.find((p) => p.id === profileId);
-      if (!prof) return;
-      if (!confirm(`¿Eliminar permanentemente a ${prof.nombre} ${prof.apellidos} y todos sus movimientos y tickets?`)) return;
-
-      const movSnap = await getDocs(query(collection(db, "movements"), where("profileId", "==", profileId)));
+      const movSnap = await getDocs(query(collection(db, "movements"), where("profileId", "==", accountId)));
       for (const mDoc of movSnap.docs) {
         await deleteDoc(doc(db, "movements", mDoc.id));
       }
-      await deleteDoc(doc(db, "profiles", profileId));
-    };
+      await deleteDoc(doc(db, "profiles", accountId));
 
-    async function promptChangePin() {
-      const nuevo = prompt("Introduce el nuevo PIN de administrador (4 dígitos numéricos):");
+      if (isLast) {
+        logoutSession();
+      }
+    }
+
+    async function changeOwnPin() {
+      if (!currentSession) return;
+      const nuevo = prompt("Introduce tu nuevo PIN o contraseña personal (mínimo 4 caracteres):");
       if (!nuevo) return;
-      if (!/^\d{4}$/.test(nuevo.trim())) {
-        alert("El PIN debe tener exactamente 4 dígitos.");
+      if (nuevo.trim().length < 4) {
+        alert("La clave debe tener al menos 4 caracteres.");
         return;
       }
-      await updateDoc(doc(db, "config", "general"), { adminPin: nuevo.trim() });
-      alert("PIN actualizado.");
-    };
+      const newHash = await hashSecret(currentSession.fullNameNorm, nuevo.trim());
+      for (const acc of myAccounts) {
+        await updateDoc(doc(db, "profiles", acc.id), { pinHash: newHash });
+      }
+      saveSessionLocally({ ...currentSession, pinHash: newHash });
+      alert("Tu clave se ha actualizado. Usa la nueva cuando inicies sesión en otros dispositivos.");
+    }
 
     // =========================================================================
-    // GENERACIÓN DE INFORME PDF COMPLETO CON MOVIMIENTOS Y CAPTURAS DE TICKETS
+    // GENERACIÓN DE INFORME PDF COMPLETO
     // =========================================================================
     async function exportToPDF() {
       if (!activeProfile) return;
@@ -1135,12 +1254,12 @@
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
       const fullName = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      const accLabel = activeProfile.accountLabel || "Principal";
       const base = Number(activeProfile.dineroBase || 0);
       const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((a, m) => a + Number(m.importe || 0), 0);
       const gastos = activeMovements.filter((m) => m.tipo === "gasto").reduce((a, m) => a + Number(m.importe || 0), 0);
       const disponible = base + ingresos - gastos;
 
-      // Cabecera oscura limpia
       pdf.setFillColor(15, 23, 42);
       pdf.rect(0, 0, 210, 32, "F");
       pdf.setTextColor(255, 255, 255);
@@ -1149,9 +1268,8 @@
       pdf.text("Informe de Presupuesto y Movimientos", 14, 15);
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
-      pdf.text(`Titular: ${fullName}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 24);
+      pdf.text(`Titular: ${fullName} (${accLabel})   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 24);
 
-      // Resumen financiero
       pdf.setFillColor(248, 250, 252);
       pdf.setDrawColor(226, 232, 240);
       pdf.roundedRect(14, 38, 182, 22, 3, 3, "FD");
@@ -1174,7 +1292,6 @@
       pdf.setTextColor(disponible < 0 ? 225 : 15, disponible < 0 ? 29 : 23, disponible < 0 ? 72 : 42);
       pdf.text(formatCurrency(disponible), 156, 53);
 
-      // Tabla de movimientos
       let ticketCounter = 0;
       const ticketsAnnex = [];
 
@@ -1208,7 +1325,6 @@
         }
       });
 
-      // Anexo fotográfico de tickets sin partir imágenes entre páginas
       if (ticketsAnnex.length > 0) {
         pdf.addPage();
         pdf.setFontSize(13);
@@ -1248,11 +1364,13 @@
         }
       }
 
-      const safeName = fullName.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safeName = `${fullName}_${accLabel}`.replace(/[^a-zA-Z0-9_-]/g, "_");
       pdf.save(`Presupuesto_${safeName}.pdf`);
-    };
-  
-    // Exponer funciones globales para los botones HTML
+    }
+
+    // Exponer funciones globales para botones HTML
+    window.switchAuthTab = switchAuthTab;
+    window.switchActiveAccount = switchActiveAccount;
     window.setMovementType = setMovementType;
     window.clearPendingTicket = clearPendingTicket;
     window.renderMovements = renderMovements;
@@ -1262,17 +1380,14 @@
     window.openBaseModal = openBaseModal;
     window.closeBaseModal = closeBaseModal;
     window.saveBaseAmount = saveBaseAmount;
-    window.openAdminModal = openAdminModal;
-    window.closeAdminModal = closeAdminModal;
-    window.verifyAdminPin = verifyAdminPin;
-    window.adminUnlinkDevice = adminUnlinkDevice;
-    window.adminLinkHere = adminLinkHere;
-    window.adminEditName = adminEditName;
-    window.adminDeleteProfile = adminDeleteProfile;
-    window.promptChangePin = promptChangePin;
+    window.openMyAccountsModal = openMyAccountsModal;
+    window.closeMyAccountsModal = closeMyAccountsModal;
+    window.renameOwnAccount = renameOwnAccount;
+    window.deleteOwnAccount = deleteOwnAccount;
+    window.changeOwnPin = changeOwnPin;
+    window.logoutSession = logoutSession;
     window.exportToPDF = exportToPDF;
 
-    // Comprobar si el usuario ya pegó sus claves reales de Firebase
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
       document.getElementById("loadingScreen").classList.add("hidden");
       document.getElementById("setupFirebaseWarning").classList.remove("hidden");
