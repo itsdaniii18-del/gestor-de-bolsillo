@@ -1,10 +1,12 @@
-const CACHE_NAME = 'gestor-presupuesto-v1';
+const CACHE_NAME = 'gestor-presupuesto-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icono-192.png',
-  './icono-512.png'
+  './icono-512.png',
+  './icono-maskable-192.png',
+  './icono-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,12 +30,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Dejar que Firebase / Google APIs gestionen su propia red en tiempo real
   if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('googleapis.com')) {
     return;
   }
 
-  // Estrategia Network-First para recibir cambios de GitHub Pages al instante, con respaldo en caché
   event.respondWith(
     fetch(req)
       .then((res) => {
