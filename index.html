@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Presupuesto" />
@@ -18,29 +18,22 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
-
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased">
 
   <!-- ===================================================================== -->
   <!-- 1. PANTALLA DE AVISO SI FALTA PEGAR LA CONFIGURACIÓN DE FIREBASE      -->
   <!-- ===================================================================== -->
-  <div id="setupFirebaseWarning"
-    class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-900 text-slate-100">
+  <div id="setupFirebaseWarning" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-900 text-slate-100">
     <div class="max-w-xl w-full bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
       <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">
-          !</div>
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">!</div>
         <div>
           <h1 class="text-lg font-bold">Falta conectar tus claves de Firebase</h1>
-          <p class="text-xs text-slate-400">Edita el bloque <code class="text-amber-300">firebaseConfig</code> al
-            principio de <code class="text-amber-300">index.html</code></p>
+          <p class="text-xs text-slate-400">Edita el bloque <code class="text-amber-300">firebaseConfig</code> al principio de <code class="text-amber-300">index.html</code></p>
         </div>
       </div>
       <p class="text-sm text-slate-300 leading-relaxed">
-        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la
-        sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los que
-        te da la consola de Firebase al registrar tu aplicación web.
+        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los que te da la consola de Firebase al registrar tu aplicación web.
       </p>
       <pre class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto border border-slate-700">const firebaseConfig = {
   apiKey: "AIzaSy...",
@@ -67,26 +60,21 @@
   <div id="firstRunScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
     <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
       <div>
-        <span
-          class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Configuración
-          inicial</span>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Configuración inicial</span>
         <h1 class="text-xl font-bold text-slate-900">Bienvenido a tu Gestor</h1>
-        <p class="text-sm text-slate-500 mt-1">Crea el PIN de administrador para controlar los perfiles y registra al
-          primer usuario autorizado.</p>
+        <p class="text-sm text-slate-500 mt-1">Crea el PIN de administrador para controlar los perfiles y registra al primer usuario autorizado.</p>
       </div>
 
       <form id="firstRunForm" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Admin (4 dígitos)</label>
-            <input type="password" id="initPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required
-              placeholder="Ej. 2580"
+            <input type="password" id="initPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Ej. 2580"
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar PIN</label>
-            <input type="password" id="initPinConfirm" inputmode="numeric" pattern="\d{4}" maxlength="4" required
-              placeholder="Repite PIN"
+            <input type="password" id="initPinConfirm" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Repite PIN"
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -112,16 +100,14 @@
             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <label
-          class="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+        <label class="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
           <input type="checkbox" id="initLinkHere" checked class="w-4 h-4 text-emerald-600 rounded" />
           <span>Vincular este dispositivo a este perfil (máx. 1 usuario por equipo)</span>
         </label>
 
         <p id="firstRunError" class="hidden text-xs text-rose-600 font-medium"></p>
 
-        <button type="submit"
-          class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+        <button type="submit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
           Guardar y comenzar
         </button>
       </form>
@@ -135,12 +121,9 @@
     <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span
-            class="inline-block text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full mb-2">Dispositivo
-            no vinculado</span>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full mb-2">Dispositivo no vinculado</span>
           <h1 class="text-xl font-bold text-slate-900">Acceso de Usuario Registrado</h1>
-          <p class="text-xs text-slate-500 mt-1">Introduce tu nombre y apellidos exactos. Solo puede haber 1 usuario
-            activo en este dispositivo.</p>
+          <p class="text-xs text-slate-500 mt-1">Introduce tu nombre y apellidos exactos. Solo puede haber 1 usuario activo en este dispositivo.</p>
         </div>
       </div>
 
@@ -156,11 +139,9 @@
             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <p id="accessError"
-          class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
+        <p id="accessError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
 
-        <button type="submit"
-          class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+        <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
           Vincular a este dispositivo y entrar
         </button>
       </form>
@@ -182,32 +163,26 @@
     <header class="bg-slate-900 text-white sticky top-0 z-20 shadow">
       <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div
-            class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-sm"
-            id="userInitials">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-sm" id="userInitials">
             --
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h1 class="font-bold text-sm sm:text-base leading-tight" id="activeUserName">Usuario</h1>
-              <span id="syncIndicator"
-                class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
+              <span id="syncIndicator" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
             </div>
             <p class="text-[11px] text-slate-400">Perfil vinculado exclusivamente a este dispositivo</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="installPwaBtn" type="button"
-            class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+          <button id="installPwaBtn" type="button" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
             Instalar App
           </button>
-          <button type="button" onclick="exportToPDF()"
-            class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition">
+          <button type="button" onclick="exportToPDF()" class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition">
             Descargar PDF
           </button>
-          <button type="button" onclick="openAdminModal()"
-            class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
+          <button type="button" onclick="openAdminModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
             Administrar perfiles
           </button>
         </div>
@@ -220,8 +195,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Dinero Base</span>
-            <button type="button" onclick="openBaseModal()"
-              class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Ajustar</button>
+            <button type="button" onclick="openBaseModal()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Ajustar</button>
           </div>
           <p id="statBase" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">0,00 €</p>
         </div>
@@ -285,8 +259,7 @@
                 <label class="block text-xs font-semibold text-slate-700">Concepto o motivo</label>
                 <span class="text-[11px] text-slate-400 font-medium">Recomendado (opcional)</span>
               </div>
-              <input type="text" id="movConcepto" maxlength="140"
-                placeholder="Ej. Cena, compra de ropa, ingreso extra..."
+              <input type="text" id="movConcepto" maxlength="140" placeholder="Ej. Cena, compra de ropa, ingreso extra..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
@@ -298,15 +271,12 @@
               </div>
               <input type="file" id="movTicket" accept="image/*,application/pdf"
                 class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer" />
-              <div id="ticketPreviewBox"
-                class="hidden mt-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+              <div id="ticketPreviewBox" class="hidden mt-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 overflow-hidden">
-                  <img id="ticketPreviewImg" src="" alt="Vista previa"
-                    class="w-12 h-12 object-cover rounded-lg border border-slate-300 shrink-0" />
+                  <img id="ticketPreviewImg" src="" alt="Vista previa" class="w-12 h-12 object-cover rounded-lg border border-slate-300 shrink-0" />
                   <span id="ticketPreviewName" class="text-xs text-slate-600 truncate"></span>
                 </div>
-                <button type="button" onclick="clearPendingTicket()"
-                  class="text-xs text-rose-600 font-semibold shrink-0 hover:underline">Quitar</button>
+                <button type="button" onclick="clearPendingTicket()" class="text-xs text-rose-600 font-semibold shrink-0 hover:underline">Quitar</button>
               </div>
             </div>
 
@@ -346,15 +316,12 @@
   <div id="baseModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 class="text-base font-bold text-slate-900">Ajustar Dinero Base</h3>
-      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus
-        gastos.</p>
+      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos.</p>
       <input type="number" id="modalBaseInput" step="0.01"
         class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeBaseModal()"
-          class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-        <button type="button" onclick="saveBaseAmount()"
-          class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-800">Guardar</button>
+        <button type="button" onclick="closeBaseModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+        <button type="button" onclick="saveBaseAmount()" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-800">Guardar</button>
       </div>
     </div>
   </div>
@@ -366,15 +333,13 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 id="ticketModalTitle" class="text-sm font-bold text-slate-900 truncate">Ticket adjunto</h3>
-        <button type="button" onclick="closeTicketModal()"
-          class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">Cerrar</button>
+        <button type="button" onclick="closeTicketModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">Cerrar</button>
       </div>
       <div class="overflow-auto flex-1 bg-slate-100 rounded-xl p-2 flex items-center justify-center">
         <img id="ticketModalImg" src="" alt="Ticket" class="max-w-full max-h-[68vh] object-contain rounded" />
       </div>
       <div class="flex justify-end">
-        <a id="ticketDownloadLink" href="#" download="ticket.jpg"
-          class="text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800">
+        <a id="ticketDownloadLink" href="#" download="ticket.jpg" class="text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800">
           Descargar imagen
         </a>
       </div>
@@ -391,8 +356,7 @@
           <h3 class="text-base font-bold text-slate-900">Administración de Perfiles</h3>
           <p class="text-xs text-slate-500">Solo usuarios registrados · Máximo 1 usuario por dispositivo</p>
         </div>
-        <button type="button" onclick="closeAdminModal()"
-          class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
+        <button type="button" onclick="closeAdminModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
       </div>
 
       <!-- Paso 1: Verificar PIN -->
@@ -401,8 +365,7 @@
         <div class="flex gap-2">
           <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" placeholder="••••"
             class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="button" onclick="verifyAdminPin()"
-            class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">
+          <button type="button" onclick="verifyAdminPin()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">
             Desbloquear
           </button>
         </div>
@@ -422,8 +385,7 @@
             <input type="number" id="newProfileBase" step="0.01" value="0" placeholder="Base €"
               class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
           </div>
-          <button type="submit"
-            class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
+          <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
             Dar de alta perfil
           </button>
         </form>
@@ -436,10 +398,8 @@
 
         <!-- Cambiar PIN -->
         <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs text-slate-500">Equipo actual: <code id="adminDeviceCode"
-              class="font-mono text-slate-700"></code></span>
-          <button type="button" onclick="promptChangePin()"
-            class="text-xs font-semibold text-slate-700 hover:underline">
+          <span class="text-xs text-slate-500">Equipo actual: <code id="adminDeviceCode" class="font-mono text-slate-700"></code></span>
+          <button type="button" onclick="promptChangePin()" class="text-xs font-semibold text-slate-700 hover:underline">
             Cambiar PIN de administrador
           </button>
         </div>
@@ -454,9 +414,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
       <h3 class="text-base font-bold text-slate-900">Instalar en iPhone o iPad</h3>
       <p class="text-xs text-slate-600 leading-relaxed">
-        En Safari, pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba en la barra
-        inferior) y elige <strong>«Añadir a pantalla de inicio»</strong>. Así tendrás el icono directo a pantalla
-        completa.
+        En Safari, pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba en la barra inferior) y elige <strong>«Añadir a pantalla de inicio»</strong>. Así tendrás el icono directo a pantalla completa.
       </p>
       <div class="flex justify-end">
         <button type="button" onclick="document.getElementById('iosInstallModal').classList.add('hidden')"
@@ -469,7 +427,7 @@
   <!-- LÓGICA DE FIREBASE + GESTIÓN DE DISPOSITIVO + PDF + PWA               -->
   <!-- ===================================================================== -->
   <script type="module">
-    import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore,
       doc,
@@ -506,7 +464,7 @@
     // Registro del Service Worker para modo instalable (PWA)
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => { });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
@@ -574,7 +532,7 @@
     }
 
     function formatCurrency(num) {
-      return new Intl.NumberFormat("es-ES", {style: "currency", currency: "EUR"}).format(Number(num || 0));
+      return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(num || 0));
     }
 
     // Categorías
@@ -593,13 +551,7 @@
     let activeMovements = [];
     let unsubMovements = null;
 
-    // Comprobar si el usuario ya pegó sus claves reales de Firebase
-    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
-      document.getElementById("loadingScreen").classList.add("hidden");
-      document.getElementById("setupFirebaseWarning").classList.remove("hidden");
-    } else {
-      initFirebaseApp();
-    }
+    // (Inicialización movida al final del módulo tras registrar funciones)
 
     function initFirebaseApp() {
       const app = initializeApp(firebaseConfig);
@@ -624,7 +576,7 @@
 
       // Escuchar lista de perfiles en tiempo real
       onSnapshot(collection(db, "profiles"), (snap) => {
-        allProfiles = snap.docs.map((d) => ({id: d.id, ...d.data()}));
+        allProfiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         evaluateDeviceBinding();
         if (adminUnlocked) renderAdminProfiles();
       });
@@ -663,7 +615,7 @@
       const q = query(collection(db, "movements"), where("profileId", "==", profileId));
       unsubMovements = onSnapshot(q, (snap) => {
         activeMovements = snap.docs
-          .map((d) => ({id: d.id, ...d.data()}))
+          .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => {
             if (a.fecha !== b.fecha) return b.fecha.localeCompare(a.fecha);
             return (b.createdAt || 0) - (a.createdAt || 0);
@@ -779,7 +731,7 @@
       dispEl.className = "text-lg sm:text-xl font-bold mt-1 " + (disponible < 0 ? "text-rose-400" : "text-emerald-400");
     }
 
-    window.setMovementType = function (type) {
+    function setMovementType(type) {
       currentMovType = type;
       const btnGasto = document.getElementById("btnTypeGasto");
       const btnIngreso = document.getElementById("btnTypeIngreso");
@@ -832,13 +784,13 @@
       try {
         if (file.type === "application/pdf") {
           const arrayBuf = await file.arrayBuffer();
-          const pdf = await window.pdfjsLib.getDocument({data: arrayBuf}).promise;
+          const pdf = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
           const page = await pdf.getPage(1);
-          const viewport = page.getViewport({scale: 1.6});
+          const viewport = page.getViewport({ scale: 1.6 });
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
-          await page.render({canvasContext: canvas.getContext("2d"), viewport}).promise;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
           pendingTicketDataUrl = await compressImageElement(canvas);
         } else {
           const dataUrl = await new Promise((res, rej) => {
@@ -867,7 +819,7 @@
       }
     });
 
-    window.clearPendingTicket = function () {
+    function clearPendingTicket() {
       pendingTicketDataUrl = null;
       pendingTicketName = null;
       document.getElementById("movTicket").value = "";
@@ -925,7 +877,7 @@
         : "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium";
     }
 
-    window.renderMovements = function () {
+    function renderMovements() {
       const list = document.getElementById("movementsList");
       const filter = document.getElementById("filterCategoria").value;
 
@@ -983,12 +935,12 @@
         .replace(/"/g, "&quot;");
     }
 
-    window.deleteMovement = async function (id) {
+    async function deleteMovement(id) {
       if (!confirm("¿Eliminar este movimiento?")) return;
       await deleteDoc(doc(db, "movements", id));
     };
 
-    window.viewTicket = function (movId) {
+    function viewTicket(movId) {
       const mov = activeMovements.find((m) => m.id === movId);
       if (!mov || !mov.ticketDataUrl) return;
       document.getElementById("ticketModalTitle").textContent = `${mov.categoria} · ${mov.fecha} (${formatCurrency(mov.importe)})`;
@@ -998,34 +950,34 @@
       document.getElementById("ticketModal").classList.remove("hidden");
     };
 
-    window.closeTicketModal = function () {
+    function closeTicketModal() {
       document.getElementById("ticketModal").classList.add("hidden");
     };
 
     // =========================================================================
     // DINERO BASE
     // =========================================================================
-    window.openBaseModal = function () {
+    function openBaseModal() {
       if (!activeProfile) return;
       document.getElementById("modalBaseInput").value = activeProfile.dineroBase || 0;
       document.getElementById("baseModal").classList.remove("hidden");
     };
 
-    window.closeBaseModal = function () {
+    function closeBaseModal() {
       document.getElementById("baseModal").classList.add("hidden");
     };
 
-    window.saveBaseAmount = async function () {
+    async function saveBaseAmount() {
       if (!activeProfile) return;
       const val = parseFloat(document.getElementById("modalBaseInput").value) || 0;
-      await updateDoc(doc(db, "profiles", activeProfile.id), {dineroBase: val});
+      await updateDoc(doc(db, "profiles", activeProfile.id), { dineroBase: val });
       closeBaseModal();
     };
 
     // =========================================================================
     // PANEL DE ADMINISTRACIÓN DE PERFILES (PIN)
     // =========================================================================
-    window.openAdminModal = function () {
+    function openAdminModal() {
       adminUnlocked = false;
       document.getElementById("adminPinInput").value = "";
       document.getElementById("adminPinError").classList.add("hidden");
@@ -1034,11 +986,11 @@
       document.getElementById("adminModal").classList.remove("hidden");
     };
 
-    window.closeAdminModal = function () {
+    function closeAdminModal() {
       document.getElementById("adminModal").classList.add("hidden");
     };
 
-    window.verifyAdminPin = function () {
+    function verifyAdminPin() {
       const input = document.getElementById("adminPinInput").value.trim();
       if (input === adminPinCache) {
         adminUnlocked = true;
@@ -1091,8 +1043,8 @@
         const unlinkBtn = p.linkedDeviceId
           ? `<button type="button" onclick="adminUnlinkDevice('${p.id}')" class="text-xs text-amber-700 font-semibold hover:underline">Desvincular equipo</button>`
           : (!thisDeviceOccupied
-            ? `<button type="button" onclick="adminLinkHere('${p.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Vincular aquí</button>`
-            : "");
+              ? `<button type="button" onclick="adminLinkHere('${p.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Vincular aquí</button>`
+              : "");
 
         return `
           <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -1113,7 +1065,7 @@
       }).join("");
     }
 
-    window.adminUnlinkDevice = async function (profileId) {
+    async function adminUnlinkDevice(profileId) {
       if (!confirm("¿Desvincular el dispositivo de este usuario? Quedará libre para acceder de nuevo.")) return;
       await updateDoc(doc(db, "profiles", profileId), {
         linkedDeviceId: null,
@@ -1121,7 +1073,7 @@
       });
     };
 
-    window.adminLinkHere = async function (profileId) {
+    async function adminLinkHere(profileId) {
       if (allProfiles.some((p) => p.linkedDeviceId === currentDeviceId)) {
         alert("Este dispositivo ya tiene un usuario vinculado. Desvincúlalo primero.");
         return;
@@ -1132,7 +1084,7 @@
       });
     };
 
-    window.adminEditName = async function (profileId) {
+    async function adminEditName(profileId) {
       const prof = allProfiles.find((p) => p.id === profileId);
       if (!prof) return;
       const nuevoNombre = prompt("Nombre:", prof.nombre);
@@ -1151,7 +1103,7 @@
       });
     };
 
-    window.adminDeleteProfile = async function (profileId) {
+    async function adminDeleteProfile(profileId) {
       const prof = allProfiles.find((p) => p.id === profileId);
       if (!prof) return;
       if (!confirm(`¿Eliminar permanentemente a ${prof.nombre} ${prof.apellidos} y todos sus movimientos y tickets?`)) return;
@@ -1163,24 +1115,24 @@
       await deleteDoc(doc(db, "profiles", profileId));
     };
 
-    window.promptChangePin = async function () {
+    async function promptChangePin() {
       const nuevo = prompt("Introduce el nuevo PIN de administrador (4 dígitos numéricos):");
       if (!nuevo) return;
       if (!/^\d{4}$/.test(nuevo.trim())) {
         alert("El PIN debe tener exactamente 4 dígitos.");
         return;
       }
-      await updateDoc(doc(db, "config", "general"), {adminPin: nuevo.trim()});
+      await updateDoc(doc(db, "config", "general"), { adminPin: nuevo.trim() });
       alert("PIN actualizado.");
     };
 
     // =========================================================================
     // GENERACIÓN DE INFORME PDF COMPLETO CON MOVIMIENTOS Y CAPTURAS DE TICKETS
     // =========================================================================
-    window.exportToPDF = async function () {
+    async function exportToPDF() {
       if (!activeProfile) return;
-      const {jsPDF} = window.jspdf;
-      const pdf = new jsPDF({orientation: "portrait", unit: "mm", format: "a4"});
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
       const fullName = `${activeProfile.nombre} ${activeProfile.apellidos}`;
       const base = Number(activeProfile.dineroBase || 0);
@@ -1231,7 +1183,7 @@
         if (m.ticketDataUrl) {
           ticketCounter++;
           ticketLabel = `Sí (#${ticketCounter})`;
-          ticketsAnnex.push({num: ticketCounter, ...m});
+          ticketsAnnex.push({ num: ticketCounter, ...m });
         }
         const sign = m.tipo === "ingreso" ? "+" : "-";
         const motivo = m.concepto && m.concepto.trim() ? m.concepto.trim() : "Sin especificar";
@@ -1249,10 +1201,10 @@
         startY: 66,
         head: [["Fecha", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
         body: rows.length ? rows : [["-", "-", "-", "Sin movimientos registrados", "-", "0,00 €"]],
-        styles: {fontSize: 8.5, cellPadding: 2.8},
-        headStyles: {fillColor: [15, 23, 42], textColor: 255},
+        styles: { fontSize: 8.5, cellPadding: 2.8 },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255 },
         columnStyles: {
-          5: {halign: "right", fontStyle: "bold"}
+          5: { halign: "right", fontStyle: "bold" }
         }
       });
 
@@ -1299,7 +1251,34 @@
       const safeName = fullName.replace(/[^a-zA-Z0-9_-]/g, "_");
       pdf.save(`Presupuesto_${safeName}.pdf`);
     };
+  
+    // Exponer funciones globales para los botones HTML
+    window.setMovementType = setMovementType;
+    window.clearPendingTicket = clearPendingTicket;
+    window.renderMovements = renderMovements;
+    window.deleteMovement = deleteMovement;
+    window.viewTicket = viewTicket;
+    window.closeTicketModal = closeTicketModal;
+    window.openBaseModal = openBaseModal;
+    window.closeBaseModal = closeBaseModal;
+    window.saveBaseAmount = saveBaseAmount;
+    window.openAdminModal = openAdminModal;
+    window.closeAdminModal = closeAdminModal;
+    window.verifyAdminPin = verifyAdminPin;
+    window.adminUnlinkDevice = adminUnlinkDevice;
+    window.adminLinkHere = adminLinkHere;
+    window.adminEditName = adminEditName;
+    window.adminDeleteProfile = adminDeleteProfile;
+    window.promptChangePin = promptChangePin;
+    window.exportToPDF = exportToPDF;
+
+    // Comprobar si el usuario ya pegó sus claves reales de Firebase
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+      document.getElementById("loadingScreen").classList.add("hidden");
+      document.getElementById("setupFirebaseWarning").classList.remove("hidden");
+    } else {
+      initFirebaseApp();
+    }
   </script>
 </body>
-
 </html>
