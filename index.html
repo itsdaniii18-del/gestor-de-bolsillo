@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Presupuesto" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icono-192.png" />
+  <link rel="apple-touch-icon" href="./icono-192.png" />
+  <title>Gestor de Presupuesto y Tickets</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- 1. PANTALLA DE AVISO SI FALTA PEGAR LA CONFIGURACIÓN DE FIREBASE      -->
+  <!-- ===================================================================== -->
+  <div id="setupFirebaseWarning"
+    class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-900 text-slate-100">
+    <div class="max-w-xl w-full bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">
+          !</div>
+        <div>
+          <h1 class="text-lg font-bold">Falta conectar tus claves de Firebase</h1>
+          <p class="text-xs text-slate-400">Edita el bloque <code class="text-amber-300">firebaseConfig</code> al
+            principio de <code class="text-amber-300">index.html</code></p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Abre el archivo <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>, busca la
+        sección <strong>PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE</strong> y sustituye los valores de ejemplo por los que
+        te da la consola de Firebase al registrar tu aplicación web.
+      </p>
+      <pre class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto border border-slate-700">const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "tu-proyecto.firebaseapp.com",
+  projectId: "tu-proyecto",
+  storageBucket: "tu-proyecto.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};</pre>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. PANTALLA DE CARGA                                                  -->
+  <!-- ===================================================================== -->
+  <div id="loadingScreen" class="min-h-screen flex flex-col items-center justify-center p-6 text-slate-500">
+    <div class="w-10 h-10 border-4 border-slate-300 border-t-emerald-600 rounded-full animate-spin mb-3"></div>
+    <p class="text-sm font-medium">Sincronizando con Firebase...</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. CONFIGURACIÓN INICIAL (PRIMERA VEZ EN LA BASE DE DATOS)            -->
+  <!-- ===================================================================== -->
+  <div id="firstRunScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
+      <div>
+        <span
+          class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full mb-2">Configuración
+          inicial</span>
+        <h1 class="text-xl font-bold text-slate-900">Bienvenido a tu Gestor</h1>
+        <p class="text-sm text-slate-500 mt-1">Crea el PIN de administrador para controlar los perfiles y registra al
+          primer usuario autorizado.</p>
+      </div>
+
+      <form id="firstRunForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Admin (4 dígitos)</label>
+            <input type="password" id="initPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required
+              placeholder="Ej. 2580"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar PIN</label>
+            <input type="password" id="initPinConfirm" inputmode="numeric" pattern="\d{4}" maxlength="4" required
+              placeholder="Repite PIN"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <input type="text" id="initNombre" required placeholder="Ej. Daniel"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+            <input type="text" id="initApellidos" required placeholder="Ej. Romero"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Dinero base inicial (€)</label>
+          <input type="number" id="initBase" step="0.01" value="0" required
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <label
+          class="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="initLinkHere" checked class="w-4 h-4 text-emerald-600 rounded" />
+          <span>Vincular este dispositivo a este perfil (máx. 1 usuario por equipo)</span>
+        </label>
+
+        <p id="firstRunError" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+          Guardar y comenzar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. PANTALLA DE ACCESO (DISPOSITIVO SIN PERFIL VINCULADO)              -->
+  <!-- ===================================================================== -->
+  <div id="accessScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span
+            class="inline-block text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full mb-2">Dispositivo
+            no vinculado</span>
+          <h1 class="text-xl font-bold text-slate-900">Acceso de Usuario Registrado</h1>
+          <p class="text-xs text-slate-500 mt-1">Introduce tu nombre y apellidos exactos. Solo puede haber 1 usuario
+            activo en este dispositivo.</p>
+        </div>
+      </div>
+
+      <form id="accessForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+          <input type="text" id="loginNombre" required placeholder="Tu nombre registrado"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+          <input type="text" id="loginApellidos" required placeholder="Tus apellidos registrados"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <p id="accessError"
+          class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></p>
+
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+          Vincular a este dispositivo y entrar
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>ID Equipo: <code id="accessDeviceCode" class="font-mono text-slate-700"></code></span>
+        <button type="button" onclick="openAdminModal()" class="text-slate-800 font-semibold hover:underline">
+          Administrar perfiles (PIN)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. PANEL PRINCIPAL DE LA APLICACIÓN                                   -->
+  <!-- ===================================================================== -->
+  <div id="appScreen" class="hidden pb-12">
+    <!-- Cabecera -->
+    <header class="bg-slate-900 text-white sticky top-0 z-20 shadow">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-sm"
+            id="userInitials">
+            --
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-sm sm:text-base leading-tight" id="activeUserName">Usuario</h1>
+              <span id="syncIndicator"
+                class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Perfil vinculado exclusivamente a este dispositivo</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="installPwaBtn" type="button"
+            class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+            Instalar App
+          </button>
+          <button type="button" onclick="exportToPDF()"
+            class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3 py-1.5 rounded-lg transition">
+            Descargar PDF
+          </button>
+          <button type="button" onclick="openAdminModal()"
+            class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 py-1.5 rounded-lg transition">
+            Administrar perfiles
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+      <!-- Tarjetas de resumen -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Dinero Base</span>
+            <button type="button" onclick="openBaseModal()"
+              class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Ajustar</button>
+          </div>
+          <p id="statBase" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">0,00 €</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Beneficios / Recibido</span>
+          <p id="statIngresos" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">+0,00 €</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Total Gastos</span>
+          <p id="statGastos" class="text-lg sm:text-xl font-bold text-rose-600 mt-1">-0,00 €</p>
+        </div>
+
+        <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
+          <span class="text-xs font-medium text-slate-400">Saldo Disponible</span>
+          <p id="statDisponible" class="text-lg sm:text-xl font-bold text-emerald-400 mt-1">0,00 €</p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Formulario para añadir movimiento -->
+        <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+          <h2 class="text-base font-bold text-slate-900 mb-4">Registrar movimiento</h2>
+
+          <form id="movementForm" class="space-y-4">
+            <!-- Selector Gasto / Ingreso -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+              <button type="button" id="btnTypeGasto" onclick="setMovementType('gasto')"
+                class="py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition">
+                Restar Gasto
+              </button>
+              <button type="button" id="btnTypeIngreso" onclick="setMovementType('ingreso')"
+                class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                Añadir Beneficio
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Importe (€)</label>
+                <input type="number" id="movImporte" step="0.01" min="0.01" required placeholder="0.00"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
+                <input type="date" id="movFecha" required
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
+              <select id="movCategoria"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Concepto o motivo</label>
+                <span class="text-[11px] text-slate-400 font-medium">Recomendado (opcional)</span>
+              </div>
+              <input type="text" id="movConcepto" maxlength="140"
+                placeholder="Ej. Cena, compra de ropa, ingreso extra..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Subida de ticket -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Ticket o comprobante</label>
+                <span class="text-[11px] text-slate-400">Imagen o PDF (opcional)</span>
+              </div>
+              <input type="file" id="movTicket" accept="image/*,application/pdf"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer" />
+              <div id="ticketPreviewBox"
+                class="hidden mt-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                  <img id="ticketPreviewImg" src="" alt="Vista previa"
+                    class="w-12 h-12 object-cover rounded-lg border border-slate-300 shrink-0" />
+                  <span id="ticketPreviewName" class="text-xs text-slate-600 truncate"></span>
+                </div>
+                <button type="button" onclick="clearPendingTicket()"
+                  class="text-xs text-rose-600 font-semibold shrink-0 hover:underline">Quitar</button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnSaveMovement"
+              class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+              Guardar movimiento
+            </button>
+          </form>
+        </section>
+
+        <!-- Historial de movimientos -->
+        <section class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900">Historial de movimientos</h2>
+            <select id="filterCategoria" onchange="renderMovements()"
+              class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700">
+              <option value="todas">Todas las categorías</option>
+              <option value="gasto">Solo gastos</option>
+              <option value="ingreso">Solo beneficios / ingresos</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Entretenimiento">Entretenimiento</option>
+              <option value="Ropa">Ropa</option>
+              <option value="Comida">Comida</option>
+              <option value="Turismo">Turismo</option>
+            </select>
+          </div>
+
+          <div id="movementsList" class="space-y-2.5"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AJUSTAR DINERO BASE                                            -->
+  <!-- ===================================================================== -->
+  <div id="baseModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Ajustar Dinero Base</h3>
+      <p class="text-xs text-slate-500">Este importe es la base sobre la que se suman los beneficios y se descuentan tus
+        gastos.</p>
+      <input type="number" id="modalBaseInput" step="0.01"
+        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeBaseModal()"
+          class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+        <button type="button" onclick="saveBaseAmount()"
+          class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-800">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: VISOR DE TICKETS                                               -->
+  <!-- ===================================================================== -->
+  <div id="ticketModal" class="hidden fixed inset-0 z-40 bg-slate-900/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 id="ticketModalTitle" class="text-sm font-bold text-slate-900 truncate">Ticket adjunto</h3>
+        <button type="button" onclick="closeTicketModal()"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">Cerrar</button>
+      </div>
+      <div class="overflow-auto flex-1 bg-slate-100 rounded-xl p-2 flex items-center justify-center">
+        <img id="ticketModalImg" src="" alt="Ticket" class="max-w-full max-h-[68vh] object-contain rounded" />
+      </div>
+      <div class="flex justify-end">
+        <a id="ticketDownloadLink" href="#" download="ticket.jpg"
+          class="text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800">
+          Descargar imagen
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADMINISTRACIÓN DE PERFILES (CON PIN)                           -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Administración de Perfiles</h3>
+          <p class="text-xs text-slate-500">Solo usuarios registrados · Máximo 1 usuario por dispositivo</p>
+        </div>
+        <button type="button" onclick="closeAdminModal()"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cerrar</button>
+      </div>
+
+      <!-- Paso 1: Verificar PIN -->
+      <div id="adminPinGate" class="space-y-3 py-2">
+        <label class="block text-xs font-semibold text-slate-700">Introduce el PIN de administrador (4 dígitos)</label>
+        <div class="flex gap-2">
+          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" placeholder="••••"
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" onclick="verifyAdminPin()"
+            class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">
+            Desbloquear
+          </button>
+        </div>
+        <p id="adminPinError" class="hidden text-xs text-rose-600 font-medium">PIN incorrecto.</p>
+      </div>
+
+      <!-- Paso 2: Gestión completa -->
+      <div id="adminContent" class="hidden space-y-5">
+        <!-- Alta de nuevo perfil registrado -->
+        <form id="adminAddUserForm" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar nuevo usuario autorizado</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="newProfileNombre" required placeholder="Nombre"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <input type="text" id="newProfileApellidos" required placeholder="Apellidos"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <input type="number" id="newProfileBase" step="0.01" value="0" placeholder="Base €"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <button type="submit"
+            class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl">
+            Dar de alta perfil
+          </button>
+        </form>
+
+        <!-- Listado de perfiles y dispositivos vinculados -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Usuarios registrados</h4>
+          <div id="adminProfilesList" class="space-y-2"></div>
+        </div>
+
+        <!-- Cambiar PIN -->
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-500">Equipo actual: <code id="adminDeviceCode"
+              class="font-mono text-slate-700"></code></span>
+          <button type="button" onclick="promptChangePin()"
+            class="text-xs font-semibold text-slate-700 hover:underline">
+            Cambiar PIN de administrador
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AYUDA INSTALACIÓN EN iPHONE / iPAD                             -->
+  <!-- ===================================================================== -->
+  <div id="iosInstallModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <h3 class="text-base font-bold text-slate-900">Instalar en iPhone o iPad</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        En Safari, pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba en la barra
+        inferior) y elige <strong>«Añadir a pantalla de inicio»</strong>. Así tendrás el icono directo a pantalla
+        completa.
+      </p>
+      <div class="flex justify-end">
+        <button type="button" onclick="document.getElementById('iosInstallModal').classList.add('hidden')"
+          class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE FIREBASE + GESTIÓN DE DISPOSITIVO + PDF + PWA               -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (desde Firebase Console > Web App)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAw9FfaCpLruSHsgeXo7H_eHZgbnwI60S4",
+      authDomain: "gestor-de-bolsillo.firebaseapp.com",
+      projectId: "gestor-de-bolsillo",
+      storageBucket: "gestor-de-bolsillo.firebasestorage.app",
+      messagingSenderId: "196884332659",
+      appId: "1:196884332659:web:c0123d85fb98fa08b7ea06"
+    };
+    // =========================================================================
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Registro del Service Worker para modo instalable (PWA)
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => { });
+      });
+    }
+
+    // Gestión del botón Instalar App (Android/Desktop Chrome & iOS Safari)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installPwaBtn");
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if (isIos && !isStandalone) {
+      installBtn.classList.remove("hidden");
+      installBtn.addEventListener("click", () => {
+        document.getElementById("iosInstallModal").classList.remove("hidden");
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) installBtn.classList.remove("hidden");
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.classList.add("hidden");
+    });
+
+    // Identificador único y persistente por dispositivo
+    function getOrCreateDeviceId() {
+      const KEY = "gp_device_uid_v1";
+      let id = localStorage.getItem(KEY);
+      if (!id) {
+        const rand = Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+        id = "DEV-" + rand;
+        localStorage.setItem(KEY, id);
+      }
+      return id;
+    }
+
+    function getDeviceLabel() {
+      const ua = navigator.userAgent;
+      if (/iPhone/i.test(ua)) return "iPhone";
+      if (/iPad/i.test(ua)) return "iPad";
+      if (/Android/i.test(ua)) return "Android";
+      if (/Mac/i.test(ua)) return "Mac";
+      if (/Win/i.test(ua)) return "Windows";
+      return "Navegador";
+    }
+
+    const currentDeviceId = getOrCreateDeviceId();
+    document.getElementById("accessDeviceCode").textContent = currentDeviceId;
+    document.getElementById("adminDeviceCode").textContent = currentDeviceId;
+
+    // Normalizador de nombres para buscar sin fallos por tildes o mayúsculas
+    function normalizeText(str) {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat("es-ES", {style: "currency", currency: "EUR"}).format(Number(num || 0));
+    }
+
+    // Categorías
+    const CATS_GASTO = ["Ocio", "Entretenimiento", "Ropa", "Comida", "Turismo", "Otros gastos"];
+    const CATS_INGRESO = ["Beneficio", "Dinero recibido", "Reembolso", "Otros ingresos"];
+
+    let currentMovType = "gasto";
+    let pendingTicketDataUrl = null;
+    let pendingTicketName = null;
+
+    let db = null;
+    let adminPinCache = null;
+    let adminUnlocked = false;
+    let allProfiles = [];
+    let activeProfile = null;
+    let activeMovements = [];
+    let unsubMovements = null;
+
+    // Comprobar si el usuario ya pegó sus claves reales de Firebase
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+      document.getElementById("loadingScreen").classList.add("hidden");
+      document.getElementById("setupFirebaseWarning").classList.remove("hidden");
+    } else {
+      initFirebaseApp();
+    }
+
+    function initFirebaseApp() {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+
+      document.getElementById("movFecha").valueAsDate = new Date();
+      setMovementType("gasto");
+
+      // Escuchar configuración general (PIN)
+      onSnapshot(doc(db, "config", "general"), (snap) => {
+        if (!snap.exists()) {
+          adminPinCache = null;
+          showScreen("firstRunScreen");
+        } else {
+          adminPinCache = snap.data().adminPin;
+          evaluateDeviceBinding();
+        }
+      }, (err) => {
+        console.error("Error leyendo configuración:", err);
+        alert("Error conectando con Firestore. Revisa que Firestore esté creado y con reglas activas.");
+      });
+
+      // Escuchar lista de perfiles en tiempo real
+      onSnapshot(collection(db, "profiles"), (snap) => {
+        allProfiles = snap.docs.map((d) => ({id: d.id, ...d.data()}));
+        evaluateDeviceBinding();
+        if (adminUnlocked) renderAdminProfiles();
+      });
+    }
+
+    function showScreen(screenId) {
+      ["loadingScreen", "firstRunScreen", "accessScreen", "appScreen"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+    }
+
+    function evaluateDeviceBinding() {
+      if (adminPinCache === null) return; // Aún en configuración inicial
+
+      const boundProfile = allProfiles.find((p) => p.linkedDeviceId === currentDeviceId);
+
+      if (boundProfile) {
+        const changedProfile = !activeProfile || activeProfile.id !== boundProfile.id;
+        activeProfile = boundProfile;
+        showScreen("appScreen");
+        renderProfileHeaderAndStats();
+        if (changedProfile) subscribeToProfileMovements(boundProfile.id);
+      } else {
+        activeProfile = null;
+        if (unsubMovements) {
+          unsubMovements();
+          unsubMovements = null;
+        }
+        activeMovements = [];
+        showScreen("accessScreen");
+      }
+    }
+
+    function subscribeToProfileMovements(profileId) {
+      if (unsubMovements) unsubMovements();
+      const q = query(collection(db, "movements"), where("profileId", "==", profileId));
+      unsubMovements = onSnapshot(q, (snap) => {
+        activeMovements = snap.docs
+          .map((d) => ({id: d.id, ...d.data()}))
+          .sort((a, b) => {
+            if (a.fecha !== b.fecha) return b.fecha.localeCompare(a.fecha);
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        renderProfileHeaderAndStats();
+        renderMovements();
+      });
+    }
+
+    // =========================================================================
+    // CONFIGURACIÓN INICIAL (PRIMER USO)
+    // =========================================================================
+    document.getElementById("firstRunForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("initPin").value.trim();
+      const pin2 = document.getElementById("initPinConfirm").value.trim();
+      const nombre = document.getElementById("initNombre").value.trim();
+      const apellidos = document.getElementById("initApellidos").value.trim();
+      const base = parseFloat(document.getElementById("initBase").value) || 0;
+      const linkHere = document.getElementById("initLinkHere").checked;
+      const errEl = document.getElementById("firstRunError");
+
+      if (!/^\d{4}$/.test(pin) || pin !== pin2) {
+        errEl.textContent = "El PIN debe tener exactamente 4 números y coincidir en ambos campos.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      await setDoc(doc(db, "config", "general"), {
+        adminPin: pin,
+        createdAt: Date.now()
+      });
+
+      await addDoc(collection(db, "profiles"), {
+        nombre,
+        apellidos,
+        fullNameNorm: normalizeText(nombre + " " + apellidos),
+        dineroBase: base,
+        linkedDeviceId: linkHere ? currentDeviceId : null,
+        linkedDeviceLabel: linkHere ? getDeviceLabel() : null,
+        createdAt: Date.now()
+      });
+    });
+
+    // =========================================================================
+    // ACCESO Y VINCULACIÓN ESTRICTA 1 USUARIO <-> 1 DISPOSITIVO
+    // =========================================================================
+    document.getElementById("accessForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("loginNombre").value.trim();
+      const apellidos = document.getElementById("loginApellidos").value.trim();
+      const targetNorm = normalizeText(nombre + " " + apellidos);
+      const errEl = document.getElementById("accessError");
+      errEl.classList.add("hidden");
+
+      const candidate = allProfiles.find((p) => p.fullNameNorm === targetNorm);
+      if (!candidate) {
+        errEl.textContent = "No figura ningún usuario registrado con ese nombre y apellidos. Solicita el alta al administrador.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const profRef = doc(db, "profiles", candidate.id);
+          const profSnap = await tx.get(profRef);
+          if (!profSnap.exists()) throw new Error("El perfil ya no existe.");
+          const data = profSnap.data();
+
+          if (data.linkedDeviceId && data.linkedDeviceId !== currentDeviceId) {
+            throw new Error("Este usuario ya tiene sesión vinculada en otro dispositivo (" + (data.linkedDeviceLabel || data.linkedDeviceId) + "). El administrador debe desvincularlo primero.");
+          }
+
+          // Verificar que este dispositivo no tenga ya otro usuario asignado
+          const alreadyHere = allProfiles.find((p) => p.linkedDeviceId === currentDeviceId && p.id !== candidate.id);
+          if (alreadyHere) {
+            throw new Error("Este dispositivo ya está ocupado por otro perfil.");
+          }
+
+          tx.update(profRef, {
+            linkedDeviceId: currentDeviceId,
+            linkedDeviceLabel: getDeviceLabel()
+          });
+        });
+        document.getElementById("accessForm").reset();
+      } catch (err) {
+        errEl.textContent = err.message || "No se pudo vincular el dispositivo.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // ESTADÍSTICAS Y FORMULARIO DE MOVIMIENTOS
+    // =========================================================================
+    function renderProfileHeaderAndStats() {
+      if (!activeProfile) return;
+      const full = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      document.getElementById("activeUserName").textContent = full;
+      const initials = ((activeProfile.nombre[0] || "") + (activeProfile.apellidos[0] || "")).toUpperCase();
+      document.getElementById("userInitials").textContent = initials;
+
+      const base = Number(activeProfile.dineroBase || 0);
+      const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      const gastos = activeMovements.filter((m) => m.tipo === "gasto").reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      const disponible = base + ingresos - gastos;
+
+      document.getElementById("statBase").textContent = formatCurrency(base);
+      document.getElementById("statIngresos").textContent = "+" + formatCurrency(ingresos);
+      document.getElementById("statGastos").textContent = "-" + formatCurrency(gastos);
+      const dispEl = document.getElementById("statDisponible");
+      dispEl.textContent = formatCurrency(disponible);
+      dispEl.className = "text-lg sm:text-xl font-bold mt-1 " + (disponible < 0 ? "text-rose-400" : "text-emerald-400");
+    }
+
+    window.setMovementType = function (type) {
+      currentMovType = type;
+      const btnGasto = document.getElementById("btnTypeGasto");
+      const btnIngreso = document.getElementById("btnTypeIngreso");
+      const select = document.getElementById("movCategoria");
+
+      if (type === "gasto") {
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition";
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        select.innerHTML = CATS_GASTO.map((c) => `<option value="${c}">${c}</option>`).join("");
+      } else {
+        btnIngreso.className = "py-2 text-xs font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition";
+        btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        select.innerHTML = CATS_INGRESO.map((c) => `<option value="${c}">${c}</option>`).join("");
+      }
+    };
+
+    // Compresión de imágenes y primera página de PDF para guardarlas en Firestore con ligereza
+    async function compressImageElement(imgSource, maxSide = 1100, quality = 0.72) {
+      const w = imgSource.naturalWidth || imgSource.width;
+      const h = imgSource.naturalHeight || imgSource.height;
+      let targetW = w;
+      let targetH = h;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) {
+          targetW = maxSide;
+          targetH = Math.round((h * maxSide) / w);
+        } else {
+          targetH = maxSide;
+          targetW = Math.round((w * maxSide) / h);
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(imgSource, 0, 0, targetW, targetH);
+      let dataUrl = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrl.length > 750000) {
+        dataUrl = canvas.toDataURL("image/jpeg", 0.52);
+      }
+      return dataUrl;
+    }
+
+    document.getElementById("movTicket").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        if (file.type === "application/pdf") {
+          const arrayBuf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({data: arrayBuf}).promise;
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({scale: 1.6});
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({canvasContext: canvas.getContext("2d"), viewport}).promise;
+          pendingTicketDataUrl = await compressImageElement(canvas);
+        } else {
+          const dataUrl = await new Promise((res, rej) => {
+            const reader = new FileReader();
+            reader.onload = () => res(reader.result);
+            reader.onerror = rej;
+            reader.readAsDataURL(file);
+          });
+          const img = await new Promise((res, rej) => {
+            const i = new Image();
+            i.onload = () => res(i);
+            i.onerror = rej;
+            i.src = dataUrl;
+          });
+          pendingTicketDataUrl = await compressImageElement(img);
+        }
+
+        pendingTicketName = file.name;
+        document.getElementById("ticketPreviewImg").src = pendingTicketDataUrl;
+        document.getElementById("ticketPreviewName").textContent = file.name;
+        document.getElementById("ticketPreviewBox").classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo procesar el archivo adjunto. Prueba con otra imagen o captura.");
+        clearPendingTicket();
+      }
+    });
+
+    window.clearPendingTicket = function () {
+      pendingTicketDataUrl = null;
+      pendingTicketName = null;
+      document.getElementById("movTicket").value = "";
+      document.getElementById("ticketPreviewBox").classList.add("hidden");
+    };
+
+    document.getElementById("movementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeProfile) return;
+
+      const btn = document.getElementById("btnSaveMovement");
+      const importe = parseFloat(document.getElementById("movImporte").value);
+      const fecha = document.getElementById("movFecha").value;
+      const categoria = document.getElementById("movCategoria").value;
+      const concepto = document.getElementById("movConcepto").value.trim(); // Opcional
+
+      if (!importe || importe <= 0 || !fecha) return;
+
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+      setSyncBadge("Guardando...", true);
+
+      try {
+        await addDoc(collection(db, "movements"), {
+          profileId: activeProfile.id,
+          tipo: currentMovType,
+          categoria,
+          importe,
+          fecha,
+          concepto, // puede ir vacío ""
+          ticketDataUrl: pendingTicketDataUrl || null,
+          ticketName: pendingTicketName || null,
+          createdAt: Date.now()
+        });
+
+        document.getElementById("movImporte").value = "";
+        document.getElementById("movConcepto").value = "";
+        clearPendingTicket();
+        setSyncBadge("Sincronizado", false);
+      } catch (err) {
+        console.error(err);
+        alert("Error al guardar el movimiento en Firebase.");
+        setSyncBadge("Error de red", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar movimiento";
+      }
+    });
+
+    function setSyncBadge(text, saving) {
+      const el = document.getElementById("syncIndicator");
+      el.textContent = text;
+      el.className = saving
+        ? "text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium"
+        : "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium";
+    }
+
+    window.renderMovements = function () {
+      const list = document.getElementById("movementsList");
+      const filter = document.getElementById("filterCategoria").value;
+
+      const filtered = activeMovements.filter((m) => {
+        if (filter === "todas") return true;
+        if (filter === "gasto" || filter === "ingreso") return m.tipo === filter;
+        return m.categoria === filter;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">No hay movimientos registrados para este filtro.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((m) => {
+        const isIngreso = m.tipo === "ingreso";
+        const sign = isIngreso ? "+" : "-";
+        const colorAmt = isIngreso ? "text-emerald-600" : "text-rose-600";
+        const badgeBg = isIngreso ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-700 border-slate-200";
+        const hasConcept = m.concepto && m.concepto.trim().length > 0;
+        const conceptHtml = hasConcept
+          ? `<p class="text-sm font-medium text-slate-800 break-words">${escapeHtml(m.concepto)}</p>`
+          : `<p class="text-xs italic text-slate-400">Sin concepto especificado</p>`;
+
+        const ticketBtn = m.ticketDataUrl
+          ? `<button type="button" onclick="viewTicket('${m.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition">Ver ticket</button>`
+          : "";
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 transition flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badgeBg}">${escapeHtml(m.categoria)}</span>
+                <span class="text-xs text-slate-400">${escapeHtml(m.fecha)}</span>
+              </div>
+              ${conceptHtml}
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="text-sm font-bold ${colorAmt}">${sign}${formatCurrency(m.importe)}</span>
+              <div class="flex items-center gap-2">
+                ${ticketBtn}
+                <button type="button" onclick="deleteMovement('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.deleteMovement = async function (id) {
+      if (!confirm("¿Eliminar este movimiento?")) return;
+      await deleteDoc(doc(db, "movements", id));
+    };
+
+    window.viewTicket = function (movId) {
+      const mov = activeMovements.find((m) => m.id === movId);
+      if (!mov || !mov.ticketDataUrl) return;
+      document.getElementById("ticketModalTitle").textContent = `${mov.categoria} · ${mov.fecha} (${formatCurrency(mov.importe)})`;
+      document.getElementById("ticketModalImg").src = mov.ticketDataUrl;
+      document.getElementById("ticketDownloadLink").href = mov.ticketDataUrl;
+      document.getElementById("ticketDownloadLink").download = `ticket_${mov.fecha}_${mov.categoria}.jpg`;
+      document.getElementById("ticketModal").classList.remove("hidden");
+    };
+
+    window.closeTicketModal = function () {
+      document.getElementById("ticketModal").classList.add("hidden");
+    };
+
+    // =========================================================================
+    // DINERO BASE
+    // =========================================================================
+    window.openBaseModal = function () {
+      if (!activeProfile) return;
+      document.getElementById("modalBaseInput").value = activeProfile.dineroBase || 0;
+      document.getElementById("baseModal").classList.remove("hidden");
+    };
+
+    window.closeBaseModal = function () {
+      document.getElementById("baseModal").classList.add("hidden");
+    };
+
+    window.saveBaseAmount = async function () {
+      if (!activeProfile) return;
+      const val = parseFloat(document.getElementById("modalBaseInput").value) || 0;
+      await updateDoc(doc(db, "profiles", activeProfile.id), {dineroBase: val});
+      closeBaseModal();
+    };
+
+    // =========================================================================
+    // PANEL DE ADMINISTRACIÓN DE PERFILES (PIN)
+    // =========================================================================
+    window.openAdminModal = function () {
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinError").classList.add("hidden");
+      document.getElementById("adminPinGate").classList.remove("hidden");
+      document.getElementById("adminContent").classList.add("hidden");
+      document.getElementById("adminModal").classList.remove("hidden");
+    };
+
+    window.closeAdminModal = function () {
+      document.getElementById("adminModal").classList.add("hidden");
+    };
+
+    window.verifyAdminPin = function () {
+      const input = document.getElementById("adminPinInput").value.trim();
+      if (input === adminPinCache) {
+        adminUnlocked = true;
+        document.getElementById("adminPinGate").classList.add("hidden");
+        document.getElementById("adminContent").classList.remove("hidden");
+        renderAdminProfiles();
+      } else {
+        document.getElementById("adminPinError").classList.remove("hidden");
+      }
+    };
+
+    document.getElementById("adminAddUserForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("newProfileNombre").value.trim();
+      const apellidos = document.getElementById("newProfileApellidos").value.trim();
+      const base = parseFloat(document.getElementById("newProfileBase").value) || 0;
+      const norm = normalizeText(nombre + " " + apellidos);
+
+      if (allProfiles.some((p) => p.fullNameNorm === norm)) {
+        alert("Ya existe un perfil registrado con ese mismo nombre y apellidos.");
+        return;
+      }
+
+      await addDoc(collection(db, "profiles"), {
+        nombre,
+        apellidos,
+        fullNameNorm: norm,
+        dineroBase: base,
+        linkedDeviceId: null,
+        linkedDeviceLabel: null,
+        createdAt: Date.now()
+      });
+
+      e.target.reset();
+      document.getElementById("newProfileBase").value = "0";
+    });
+
+    function renderAdminProfiles() {
+      const container = document.getElementById("adminProfilesList");
+      const thisDeviceOccupied = allProfiles.some((p) => p.linkedDeviceId === currentDeviceId);
+
+      container.innerHTML = allProfiles.map((p) => {
+        const isHere = p.linkedDeviceId === currentDeviceId;
+        const isElsewhere = p.linkedDeviceId && !isHere;
+
+        let badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Sin dispositivo (Libre)</span>`;
+        if (isHere) badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">Vinculado a este equipo</span>`;
+        if (isElsewhere) badge = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-medium">Vinculado a ${escapeHtml(p.linkedDeviceLabel || "otro equipo")} (${escapeHtml(p.linkedDeviceId)})</span>`;
+
+        const unlinkBtn = p.linkedDeviceId
+          ? `<button type="button" onclick="adminUnlinkDevice('${p.id}')" class="text-xs text-amber-700 font-semibold hover:underline">Desvincular equipo</button>`
+          : (!thisDeviceOccupied
+            ? `<button type="button" onclick="adminLinkHere('${p.id}')" class="text-xs text-emerald-700 font-semibold hover:underline">Vincular aquí</button>`
+            : "");
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-1">
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(p.nombre)} ${escapeHtml(p.apellidos)}</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${badge}
+                <span class="text-xs text-slate-400">Base: ${formatCurrency(p.dineroBase)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              ${unlinkBtn}
+              <button type="button" onclick="adminEditName('${p.id}')" class="text-xs text-slate-600 hover:underline">Editar</button>
+              <button type="button" onclick="adminDeleteProfile('${p.id}')" class="text-xs text-rose-600 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.adminUnlinkDevice = async function (profileId) {
+      if (!confirm("¿Desvincular el dispositivo de este usuario? Quedará libre para acceder de nuevo.")) return;
+      await updateDoc(doc(db, "profiles", profileId), {
+        linkedDeviceId: null,
+        linkedDeviceLabel: null
+      });
+    };
+
+    window.adminLinkHere = async function (profileId) {
+      if (allProfiles.some((p) => p.linkedDeviceId === currentDeviceId)) {
+        alert("Este dispositivo ya tiene un usuario vinculado. Desvincúlalo primero.");
+        return;
+      }
+      await updateDoc(doc(db, "profiles", profileId), {
+        linkedDeviceId: currentDeviceId,
+        linkedDeviceLabel: getDeviceLabel()
+      });
+    };
+
+    window.adminEditName = async function (profileId) {
+      const prof = allProfiles.find((p) => p.id === profileId);
+      if (!prof) return;
+      const nuevoNombre = prompt("Nombre:", prof.nombre);
+      if (!nuevoNombre) return;
+      const nuevosApellidos = prompt("Apellidos:", prof.apellidos);
+      if (!nuevosApellidos) return;
+      const norm = normalizeText(nuevoNombre + " " + nuevosApellidos);
+      if (allProfiles.some((p) => p.id !== profileId && p.fullNameNorm === norm)) {
+        alert("Ya existe otro usuario con ese nombre y apellidos.");
+        return;
+      }
+      await updateDoc(doc(db, "profiles", profileId), {
+        nombre: nuevoNombre.trim(),
+        apellidos: nuevosApellidos.trim(),
+        fullNameNorm: norm
+      });
+    };
+
+    window.adminDeleteProfile = async function (profileId) {
+      const prof = allProfiles.find((p) => p.id === profileId);
+      if (!prof) return;
+      if (!confirm(`¿Eliminar permanentemente a ${prof.nombre} ${prof.apellidos} y todos sus movimientos y tickets?`)) return;
+
+      const movSnap = await getDocs(query(collection(db, "movements"), where("profileId", "==", profileId)));
+      for (const mDoc of movSnap.docs) {
+        await deleteDoc(doc(db, "movements", mDoc.id));
+      }
+      await deleteDoc(doc(db, "profiles", profileId));
+    };
+
+    window.promptChangePin = async function () {
+      const nuevo = prompt("Introduce el nuevo PIN de administrador (4 dígitos numéricos):");
+      if (!nuevo) return;
+      if (!/^\d{4}$/.test(nuevo.trim())) {
+        alert("El PIN debe tener exactamente 4 dígitos.");
+        return;
+      }
+      await updateDoc(doc(db, "config", "general"), {adminPin: nuevo.trim()});
+      alert("PIN actualizado.");
+    };
+
+    // =========================================================================
+    // GENERACIÓN DE INFORME PDF COMPLETO CON MOVIMIENTOS Y CAPTURAS DE TICKETS
+    // =========================================================================
+    window.exportToPDF = async function () {
+      if (!activeProfile) return;
+      const {jsPDF} = window.jspdf;
+      const pdf = new jsPDF({orientation: "portrait", unit: "mm", format: "a4"});
+
+      const fullName = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      const base = Number(activeProfile.dineroBase || 0);
+      const ingresos = activeMovements.filter((m) => m.tipo === "ingreso").reduce((a, m) => a + Number(m.importe || 0), 0);
+      const gastos = activeMovements.filter((m) => m.tipo === "gasto").reduce((a, m) => a + Number(m.importe || 0), 0);
+      const disponible = base + ingresos - gastos;
+
+      // Cabecera oscura limpia
+      pdf.setFillColor(15, 23, 42);
+      pdf.rect(0, 0, 210, 32, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(16);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Informe de Presupuesto y Movimientos", 14, 15);
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(`Titular: ${fullName}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 24);
+
+      // Resumen financiero
+      pdf.setFillColor(248, 250, 252);
+      pdf.setDrawColor(226, 232, 240);
+      pdf.roundedRect(14, 38, 182, 22, 3, 3, "FD");
+
+      pdf.setTextColor(71, 85, 105);
+      pdf.setFontSize(8.5);
+      pdf.text("DINERO BASE", 20, 45);
+      pdf.text("BENEFICIOS / RECIBIDO", 66, 45);
+      pdf.text("TOTAL GASTOS", 118, 45);
+      pdf.text("SALDO DISPONIBLE", 156, 45);
+
+      pdf.setFontSize(11);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(formatCurrency(base), 20, 53);
+      pdf.setTextColor(5, 150, 105);
+      pdf.text("+" + formatCurrency(ingresos), 66, 53);
+      pdf.setTextColor(225, 29, 72);
+      pdf.text("-" + formatCurrency(gastos), 118, 53);
+      pdf.setTextColor(disponible < 0 ? 225 : 15, disponible < 0 ? 29 : 23, disponible < 0 ? 72 : 42);
+      pdf.text(formatCurrency(disponible), 156, 53);
+
+      // Tabla de movimientos
+      let ticketCounter = 0;
+      const ticketsAnnex = [];
+
+      const rows = activeMovements.map((m) => {
+        let ticketLabel = "No";
+        if (m.ticketDataUrl) {
+          ticketCounter++;
+          ticketLabel = `Sí (#${ticketCounter})`;
+          ticketsAnnex.push({num: ticketCounter, ...m});
+        }
+        const sign = m.tipo === "ingreso" ? "+" : "-";
+        const motivo = m.concepto && m.concepto.trim() ? m.concepto.trim() : "Sin especificar";
+        return [
+          m.fecha,
+          m.tipo === "ingreso" ? "Beneficio" : "Gasto",
+          m.categoria,
+          motivo,
+          ticketLabel,
+          `${sign}${formatCurrency(m.importe)}`
+        ];
+      });
+
+      pdf.autoTable({
+        startY: 66,
+        head: [["Fecha", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
+        body: rows.length ? rows : [["-", "-", "-", "Sin movimientos registrados", "-", "0,00 €"]],
+        styles: {fontSize: 8.5, cellPadding: 2.8},
+        headStyles: {fillColor: [15, 23, 42], textColor: 255},
+        columnStyles: {
+          5: {halign: "right", fontStyle: "bold"}
+        }
+      });
+
+      // Anexo fotográfico de tickets sin partir imágenes entre páginas
+      if (ticketsAnnex.length > 0) {
+        pdf.addPage();
+        pdf.setFontSize(13);
+        pdf.setFont("helvetica", "bold");
+        pdf.setTextColor(15, 23, 42);
+        pdf.text("Anexo de Tickets y Comprobantes", 14, 18);
+
+        let cursorY = 26;
+        for (const item of ticketsAnnex) {
+          const props = pdf.getImageProperties(item.ticketDataUrl);
+          const maxW = 170;
+          const maxH = 105;
+          let imgW = maxW;
+          let imgH = (props.height * imgW) / props.width;
+          if (imgH > maxH) {
+            imgH = maxH;
+            imgW = (props.width * imgH) / props.height;
+          }
+
+          const blockH = imgH + 18;
+          if (cursorY + blockH > 282) {
+            pdf.addPage();
+            cursorY = 18;
+          }
+
+          pdf.setFillColor(241, 245, 249);
+          pdf.roundedRect(14, cursorY, 182, blockH, 2, 2, "F");
+
+          pdf.setFontSize(9);
+          pdf.setFont("helvetica", "bold");
+          pdf.setTextColor(15, 23, 42);
+          const motivoTxt = item.concepto && item.concepto.trim() ? item.concepto.trim() : "Sin especificar";
+          pdf.text(`Ticket #${item.num} · ${item.fecha} · ${item.categoria} (${formatCurrency(item.importe)}) — ${motivoTxt}`, 18, cursorY + 7);
+
+          pdf.addImage(item.ticketDataUrl, "JPEG", 18, cursorY + 11, imgW, imgH);
+          cursorY += blockH + 8;
+        }
+      }
+
+      const safeName = fullName.replace(/[^a-zA-Z0-9_-]/g, "_");
+      pdf.save(`Presupuesto_${safeName}.pdf`);
+    };
+  </script>
+</body>
+
+</html>
