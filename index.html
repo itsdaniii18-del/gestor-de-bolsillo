@@ -22,9 +22,17 @@
         document.documentElement.classList.add("dark");
       }
       const savedPalette = localStorage.getItem("gp_palette") || "neon";
-      document.documentElement.dataset.palette = (savedPalette === "astral") ? "astral" : "neon";
+      const validPalettes = ["neon", "astral", "stardew"];
+      const activePal = validPalettes.includes(savedPalette) ? savedPalette : "neon";
+      document.documentElement.dataset.palette = activePal;
+      const isDarkBoot = document.documentElement.classList.contains("dark");
       const meta = document.getElementById("metaThemeColor");
-      if (meta) meta.setAttribute("content", savedPalette === "astral" ? "#031927" : "#0A0A12");
+      if (meta) {
+        const themeHex = activePal === "astral"
+          ? "#031927"
+          : (activePal === "stardew" ? (isDarkBoot ? "#0B1126" : "#5B3417") : "#0A0A12");
+        meta.setAttribute("content", themeHex);
+      }
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -224,6 +232,64 @@
       --c-amber-950: 8 31 45;
     }
 
+    html[data-palette="stardew"] {
+      --c-slate-50: 255 248 225;
+      --c-slate-100: 246 231 193;
+      --c-slate-200: 228 202 146;
+      --c-slate-300: 200 159 93;
+      --c-slate-400: 158 119 66;
+      --c-slate-500: 120 88 50;
+      --c-slate-600: 90 63 38;
+      --c-slate-700: 40 53 94;
+      --c-slate-800: 27 35 66;
+      --c-slate-900: 18 24 48;
+      --c-slate-950: 10 14 31;
+      --c-emerald-50: 237 248 223;
+      --c-emerald-100: 215 240 185;
+      --c-emerald-200: 178 226 129;
+      --c-emerald-300: 127 209 73;
+      --c-emerald-400: 101 196 49;
+      --c-emerald-500: 75 163 34;
+      --c-emerald-600: 59 133 24;
+      --c-emerald-700: 44 102 17;
+      --c-emerald-800: 32 74 12;
+      --c-emerald-900: 22 53 8;
+      --c-emerald-950: 12 31 4;
+      --c-rose-50: 255 234 229;
+      --c-rose-100: 255 208 199;
+      --c-rose-200: 255 168 153;
+      --c-rose-300: 245 115 95;
+      --c-rose-400: 227 74 54;
+      --c-rose-500: 201 51 34;
+      --c-rose-600: 173 38 23;
+      --c-rose-700: 138 28 16;
+      --c-rose-800: 102 20 11;
+      --c-rose-900: 71 13 7;
+      --c-rose-950: 43 7 3;
+      --c-indigo-50: 245 235 255;
+      --c-indigo-100: 231 209 255;
+      --c-indigo-200: 207 166 255;
+      --c-indigo-300: 181 120 255;
+      --c-indigo-400: 156 82 242;
+      --c-indigo-500: 131 56 219;
+      --c-indigo-600: 107 40 189;
+      --c-indigo-700: 83 29 150;
+      --c-indigo-800: 60 20 112;
+      --c-indigo-900: 41 13 79;
+      --c-indigo-950: 24 6 48;
+      --c-amber-50: 255 246 214;
+      --c-amber-100: 255 234 163;
+      --c-amber-200: 255 218 102;
+      --c-amber-300: 255 198 41;
+      --c-amber-400: 245 176 0;
+      --c-amber-500: 217 146 0;
+      --c-amber-600: 181 116 0;
+      --c-amber-700: 143 89 0;
+      --c-amber-800: 107 65 0;
+      --c-amber-900: 77 46 0;
+      --c-amber-950: 46 27 0;
+    }
+
     #cosmicStarCanvas {
       position: fixed;
       inset: 0;
@@ -338,6 +404,106 @@
     html[data-palette="astral"] #btnRecoverSubmit:hover {
       filter: brightness(1.1);
       box-shadow: 0 0 22px rgba(157, 209, 241, 0.45);
+    }
+
+    /* === ESTILOS TEMA 3: STARDEW VALLEY (DÍA SOLEADO EN EL VALLE / NOCHE MÁGICA) === */
+    html[data-palette="stardew"] .dropzone-active {
+      border-color: #4BA322 !important;
+      background-color: rgba(127, 209, 73, 0.16) !important;
+      box-shadow: 0 0 18px rgba(245, 176, 0, 0.28);
+    }
+
+    /* MODO DIURNO STARDEW: Cielo azul despejado del valle, pergamino cálido y marcos de madera */
+    html:not(.dark)[data-palette="stardew"] body {
+      background:
+        linear-gradient(180deg,
+          #4FA6EE 0%,
+          #82CAFA 24%,
+          #C8ECFF 50%,
+          #DDF3C4 78%,
+          #A8D878 100%) !important;
+      background-attachment: fixed !important;
+      color: #3E2311 !important;
+    }
+    html:not(.dark)[data-palette="stardew"] header {
+      background: linear-gradient(180deg, #6E3F1D 0%, #532D13 100%) !important;
+      border-bottom: 3px solid #D98A2B !important;
+      box-shadow: 0 4px 16px rgba(62, 35, 17, 0.28), inset 0 1px 0 rgba(255, 224, 150, 0.35) !important;
+    }
+    html:not(.dark)[data-palette="stardew"] .bg-white {
+      background-color: rgba(255, 249, 226, 0.94) !important;
+    }
+    html:not(.dark)[data-palette="stardew"] section,
+    html:not(.dark)[data-palette="stardew"] #authScreen > div,
+    html:not(.dark)[data-palette="stardew"] .grid > .bg-white {
+      border: 2px solid #C68B4B !important;
+      box-shadow: 0 5px 0 rgba(133, 77, 30, 0.22), 0 8px 20px rgba(62, 35, 17, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    }
+    html:not(.dark)[data-palette="stardew"] #balanceHeroCard {
+      background: linear-gradient(135deg, #6C3D1A 0%, #4E2A10 60%, #3D200B 100%) !important;
+      border: 2px solid #F5B000 !important;
+      box-shadow: 0 5px 0 rgba(90, 48, 16, 0.35), 0 0 20px rgba(245, 176, 0, 0.22), inset 0 1px 0 rgba(255, 226, 138, 0.35) !important;
+    }
+    html:not(.dark)[data-palette="stardew"] #btnSaveMovement,
+    html:not(.dark)[data-palette="stardew"] #btnLoginSubmit,
+    html:not(.dark)[data-palette="stardew"] #btnRegisterSubmit,
+    html:not(.dark)[data-palette="stardew"] #btnRecoverSubmit {
+      background: linear-gradient(180deg, #5AB82E 0%, #3E8E1A 100%) !important;
+      color: #FFFFFF !important;
+      border: 2px solid #2A630F !important;
+      box-shadow: 0 3px 0 #24520D, inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    html:not(.dark)[data-palette="stardew"] #btnSaveMovement:hover,
+    html:not(.dark)[data-palette="stardew"] #btnLoginSubmit:hover,
+    html:not(.dark)[data-palette="stardew"] #btnRegisterSubmit:hover,
+    html:not(.dark)[data-palette="stardew"] #btnRecoverSubmit:hover {
+      filter: brightness(1.06);
+    }
+
+    /* MODO NOCTURNO STARDEW: Noche estrellada sobre Pelican Town, luciérnagas y madera iluminada */
+    html.dark[data-palette="stardew"] body {
+      background:
+        radial-gradient(circle at 82% 14%, rgba(255, 222, 122, 0.14), transparent 34%),
+        radial-gradient(circle at 18% 22%, rgba(131, 56, 219, 0.18), transparent 40%),
+        linear-gradient(180deg,
+          #070B1A 0%,
+          #0E1736 42%,
+          #16234D 78%,
+          #1A2E3B 100%) !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="stardew"] header {
+      background: rgba(16, 21, 43, 0.90) !important;
+      border-bottom: 2px solid rgba(217, 146, 0, 0.52) !important;
+      box-shadow: 0 4px 24px rgba(5, 8, 20, 0.65), inset 0 -1px 0 rgba(255, 214, 102, 0.18) !important;
+    }
+    html.dark[data-palette="stardew"] section,
+    html.dark[data-palette="stardew"] #authScreen > div {
+      background-color: rgba(18, 25, 48, 0.90) !important;
+      border: 1.5px solid rgba(180, 124, 62, 0.48) !important;
+      box-shadow: 0 8px 26px rgba(4, 7, 18, 0.52), inset 0 1px 0 rgba(255, 222, 148, 0.08) !important;
+    }
+    html.dark[data-palette="stardew"] #balanceHeroCard {
+      background: linear-gradient(135deg, #1E163B 0%, #121830 58%, #2B1D12 100%) !important;
+      border: 1.5px solid rgba(255, 198, 41, 0.58) !important;
+      box-shadow: 0 0 24px rgba(245, 176, 0, 0.16), inset 0 0 16px rgba(156, 82, 242, 0.16) !important;
+    }
+    html.dark[data-palette="stardew"] #btnSaveMovement,
+    html.dark[data-palette="stardew"] #btnLoginSubmit,
+    html.dark[data-palette="stardew"] #btnRegisterSubmit,
+    html.dark[data-palette="stardew"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #D98200 0%, #F5B000 50%, #7B3FE4 135%) !important;
+      color: #1A1105 !important;
+      font-weight: 700 !important;
+      border: 1px solid rgba(255, 238, 170, 0.55) !important;
+      box-shadow: 0 0 18px rgba(245, 176, 0, 0.30) !important;
+    }
+    html.dark[data-palette="stardew"] #btnSaveMovement:hover,
+    html.dark[data-palette="stardew"] #btnLoginSubmit:hover,
+    html.dark[data-palette="stardew"] #btnRegisterSubmit:hover,
+    html.dark[data-palette="stardew"] #btnRecoverSubmit:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px rgba(255, 218, 102, 0.45) !important;
     }
 
     @keyframes twinkleStar {
@@ -737,6 +903,20 @@
                         <span class="font-semibold text-white truncate">Astral Ink &amp; Ember</span>
                       </span>
                       <span id="checkThemeAstral" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeStardew" onclick="setAppPalette('stardew')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#5AB82E"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#F5B000"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#8B4A1E"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#4FA6EE"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Stardew Valley (Día/Noche)</span>
+                      </span>
+                      <span id="checkThemeStardew" class="hidden text-emerald-400 font-bold text-xs">✓</span>
                     </button>
                   </div>
                 </div>
@@ -1502,10 +1682,30 @@
         "Reembolso": { color: "#508AA8", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
         "Otros ingresos": { color: "#74B9E3", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
       }
+      ,
+      stardew: {
+        "Ocio y entretenimiento": { color: "#9C52F2", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Comida": { color: "#E34A36", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Ropa": { color: "#D96BA0", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#3A9AD9", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#4FA6EE", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Luz": { color: "#F5B000", iconText: "#2E1B00", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#B85D19", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#4BA322", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Suscripciones": { color: "#7B3FE4", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#8B4A1E", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#C97A2B", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#6E5A47", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#5AB82E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#F5B000", iconText: "#2E1B00", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#4FA6EE", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#7FD149", iconText: "#163508", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
+      }
     };
 
     function getActivePalette() {
-      return document.documentElement.dataset.palette === "astral" ? "astral" : "neon";
+      const p = document.documentElement.dataset.palette;
+      return (p === "astral" || p === "stardew") ? p : "neon";
     }
 
     function getCategoryMeta(cat, isIngresoFallback = false) {
@@ -1537,47 +1737,66 @@
       root.classList.toggle("dark", nowDark);
       localStorage.setItem("gp_theme_mode", nowDark ? "dark" : "light");
       renderThemeIcons();
+      syncPaletteUiState();
+      if (typeof window.refreshStarfieldPalette === "function") {
+        window.refreshStarfieldPalette();
+      }
       renderCategoryChart();
     }
 
     function syncPaletteUiState() {
       const pal = getActivePalette();
-      const isAstral = pal === "astral";
+      const isDark = document.documentElement.classList.contains("dark");
 
       const meta = document.getElementById("metaThemeColor");
-      if (meta) meta.setAttribute("content", isAstral ? "#031927" : "#0A0A12");
+      if (meta) {
+        const hex = pal === "astral"
+          ? "#031927"
+          : (pal === "stardew" ? (isDark ? "#0B1126" : "#5B3417") : "#0A0A12");
+        meta.setAttribute("content", hex);
+      }
 
       const authBadge = document.getElementById("authPaletteBadge");
       if (authBadge) {
-        authBadge.textContent = isAstral
-          ? "✦ Astral Ink & Ember · Multidispositivo"
-          : "✦ Neon Afterparty · Multidispositivo";
+        if (pal === "stardew") {
+          authBadge.textContent = isDark
+            ? "✦ Stardew Valley (Noche) · Multidispositivo"
+            : "☀ Stardew Valley (Día) · Multidispositivo";
+        } else if (pal === "astral") {
+          authBadge.textContent = "✦ Astral Ink & Ember · Multidispositivo";
+        } else {
+          authBadge.textContent = "✦ Neon Afterparty · Multidispositivo";
+        }
       }
 
       const menuLabel = document.getElementById("menuCurrentThemeLabel");
       if (menuLabel) {
-        menuLabel.textContent = isAstral ? "Astral" : "Neon";
+        menuLabel.textContent = pal === "stardew"
+          ? (isDark ? "Stardew ☾" : "Stardew ☀")
+          : (pal === "astral" ? "Astral" : "Neon");
       }
 
-      const checkNeon = document.getElementById("checkThemeNeon");
-      const checkAstral = document.getElementById("checkThemeAstral");
-      const btnNeon = document.getElementById("btnThemeNeon");
-      const btnAstral = document.getElementById("btnThemeAstral");
+      const themes = [
+        { key: "neon", check: "checkThemeNeon", btn: "btnThemeNeon" },
+        { key: "astral", check: "checkThemeAstral", btn: "btnThemeAstral" },
+        { key: "stardew", check: "checkThemeStardew", btn: "btnThemeStardew" }
+      ];
 
-      if (checkNeon) checkNeon.classList.toggle("hidden", isAstral);
-      if (checkAstral) checkAstral.classList.toggle("hidden", !isAstral);
-      if (btnNeon) {
-        btnNeon.className = "w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition " +
-          (!isAstral ? "bg-slate-800/90 ring-1 ring-emerald-400/50" : "hover:bg-slate-800/60 opacity-80 hover:opacity-100");
-      }
-      if (btnAstral) {
-        btnAstral.className = "w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition " +
-          (isAstral ? "bg-slate-800/90 ring-1 ring-emerald-400/50" : "hover:bg-slate-800/60 opacity-80 hover:opacity-100");
-      }
+      themes.forEach(({ key, check, btn }) => {
+        const active = pal === key;
+        const cEl = document.getElementById(check);
+        const bEl = document.getElementById(btn);
+        if (cEl) cEl.classList.toggle("hidden", !active);
+        if (bEl) {
+          bEl.className = "w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition " +
+            (active ? "bg-slate-800/90 ring-1 ring-emerald-400/50" : "hover:bg-slate-800/60 opacity-80 hover:opacity-100");
+        }
+      });
     }
 
     async function setAppPalette(paletteName, persistRemote = true) {
-      const target = paletteName === "astral" ? "astral" : "neon";
+      const valid = ["neon", "astral", "stardew"];
+      const target = valid.includes(paletteName) ? paletteName : "neon";
       document.documentElement.dataset.palette = target;
       localStorage.setItem("gp_palette", target);
       syncPaletteUiState();
@@ -1604,7 +1823,9 @@
     }
 
     function cycleAppPalette() {
-      const next = getActivePalette() === "neon" ? "astral" : "neon";
+      const order = ["neon", "astral", "stardew"];
+      const idx = order.indexOf(getActivePalette());
+      const next = order[(idx + 1) % order.length];
       setAppPalette(next, true);
     }
 
@@ -1854,7 +2075,7 @@
           saveSessionLocally({ ...currentSession, activeProfileId: chosen.id });
         }
 
-        if (chosen.preferredPalette && (chosen.preferredPalette === "neon" || chosen.preferredPalette === "astral")) {
+        if (chosen.preferredPalette && ["neon", "astral", "stardew"].includes(chosen.preferredPalette)) {
           if (chosen.preferredPalette !== getActivePalette()) {
             setAppPalette(chosen.preferredPalette, false);
           }
@@ -2550,8 +2771,10 @@
       });
 
       const isDark = document.documentElement.classList.contains("dark");
-      const isAstral = getActivePalette() === "astral";
-      const trackColor = isDark ? (isAstral ? "#0d3147" : "#1c1833") : (isAstral ? "#C8E0F4" : "#e6dfff");
+      const activePal = getActivePalette();
+      const trackColor = isDark
+        ? (activePal === "astral" ? "#0d3147" : (activePal === "stardew" ? "#243056" : "#1c1833"))
+        : (activePal === "astral" ? "#C8E0F4" : (activePal === "stardew" ? "#E8D3A2" : "#e6dfff"));
       let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
 
       if (totalPersonGasto > 0) {
@@ -3391,10 +3614,10 @@
       const allMovementsUnfiltered = [...activeMovements];
       const fin = computeMemberFinancials(activeProfile, allMovementsUnfiltered);
 
-      const isAstralPdf = getActivePalette() === "astral";
-      const pdfPrimaryRgb = isAstralPdf ? [3, 25, 39] : [10, 10, 18];
-      const pdfAccentRgb = isAstralPdf ? [80, 138, 168] : [138, 43, 255];
-      const pdfSubRgb = isAstralPdf ? [200, 224, 244] : [0, 245, 255];
+      const palPdf = getActivePalette();
+      const pdfPrimaryRgb = palPdf === "astral" ? [3, 25, 39] : (palPdf === "stardew" ? [91, 52, 23] : [10, 10, 18]);
+      const pdfAccentRgb = palPdf === "astral" ? [80, 138, 168] : (palPdf === "stardew" ? [75, 163, 34] : [138, 43, 255]);
+      const pdfSubRgb = palPdf === "astral" ? [200, 224, 244] : (palPdf === "stardew" ? [255, 218, 102] : [0, 245, 255]);
 
       pdf.setFillColor(...pdfPrimaryRgb);
       pdf.rect(0, 0, 210, 34, "F");
@@ -3602,7 +3825,7 @@
     }
   
     // =========================================================================
-    // MOTOR DE ESTRELLAS DINÁMICO (CAMBIA EN VIVO ENTRE NEON Y ASTRAL)
+    // MOTOR VISUAL DINÁMICO: ESTRELLAS (NEON/ASTRAL) + CICLO DÍA/NOCHE STARDEW VALLEY
     // =========================================================================
     (function initCosmicStarfield() {
       const canvas = document.getElementById("cosmicStarCanvas");
@@ -3617,16 +3840,45 @@
         astral: {
           stars: ["#C8E0F4", "#9DD1F1", "#508AA8", "#BA1200", "#FFFFFF"],
           shooting: "#C8E0F4"
+        },
+        stardew: {
+          stars: ["#FFF6D6", "#FFEAA3", "#CFA6FF", "#9DD1F1", "#FFFFFF"],
+          shooting: "#FFEAA3"
         }
       };
 
       let stars = [];
       let shootingStar = null;
+      let clouds = [];
+      let critters = []; // Petals/butterflies by day, fireflies by night in Stardew
       let w = 0, h = 0;
 
       function pickStarColor() {
         const set = STAR_SETS[getActivePalette()] || STAR_SETS.neon;
         return set.stars[Math.floor(Math.random() * set.stars.length)];
+      }
+
+      function initStardewActors() {
+        const cloudCount = Math.max(4, Math.min(8, Math.floor(w / 240)));
+        clouds = Array.from({ length: cloudCount }, (_, idx) => ({
+          x: (w / cloudCount) * idx + Math.random() * 120,
+          y: 38 + Math.random() * Math.max(90, h * 0.26),
+          scale: 0.75 + Math.random() * 0.75,
+          speed: 0.14 + Math.random() * 0.18,
+          alpha: 0.72 + Math.random() * 0.2
+        }));
+
+        const critterCount = Math.min(34, Math.max(16, Math.floor((w * h) / 42000)));
+        critters = Array.from({ length: critterCount }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.35) * 0.45,
+          vy: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.025 + Math.random() * 0.03,
+          size: 2 + Math.random() * 2.5,
+          petalColor: Math.random() < 0.55 ? "#FFB7C5" : (Math.random() < 0.5 ? "#FFF3B0" : "#C8F7C5")
+        }));
       }
 
       function resize() {
@@ -3643,6 +3895,7 @@
           driftY: Math.random() * 0.12 + 0.02,
           isFourPoint: Math.random() < 0.24
         }));
+        initStardewActors();
       }
 
       window.refreshStarfieldPalette = function() {
@@ -3673,6 +3926,101 @@
         ctx.restore();
       }
 
+      // Nubes estilo pixel-art suave inspiradas en la pantalla de título de Stardew Valley
+      function drawPixelCloud(cx, cy, sc, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const u = Math.round(7 * sc);
+        const blocks = [
+          [-3, 1, 6, 2],
+          [-2, 0, 4, 1],
+          [-1, -1, 2, 1],
+          [-4, 2, 8, 1]
+        ];
+        // Sombra inferior cálida de la nube
+        ctx.fillStyle = "#D8E9F8";
+        ctx.fillRect(cx - 4 * u, cy + 2.6 * u, 8 * u, Math.max(2, Math.round(0.7 * u)));
+
+        ctx.fillStyle = "#FFFFFF";
+        for (const [bx, by, bw, bh] of blocks) {
+          ctx.fillRect(Math.round(cx + bx * u), Math.round(cy + by * u), Math.round(bw * u), Math.round(bh * u));
+        }
+        ctx.restore();
+      }
+
+      // Silueta suave de las colinas y pinos del valle al fondo
+      function drawValleyHills(isNight) {
+        ctx.save();
+        const baseH = Math.min(130, h * 0.16);
+
+        // Colina lejana
+        ctx.fillStyle = isNight ? "rgba(17, 30, 58, 0.65)" : "rgba(116, 186, 86, 0.42)";
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h - baseH * 0.85);
+        ctx.quadraticCurveTo(w * 0.25, h - baseH * 1.45, w * 0.52, h - baseH * 0.9);
+        ctx.quadraticCurveTo(w * 0.78, h - baseH * 0.4, w, h - baseH * 1.15);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Colina cercana
+        ctx.fillStyle = isNight ? "rgba(11, 20, 40, 0.82)" : "rgba(82, 154, 54, 0.38)";
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h - baseH * 0.48);
+        ctx.quadraticCurveTo(w * 0.32, h - baseH * 0.18, w * 0.64, h - baseH * 0.68);
+        ctx.quadraticCurveTo(w * 0.85, h - baseH * 0.95, w, h - baseH * 0.52);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStardewSunOrMoon(isNight, timeSec) {
+        const cx = Math.max(w - 95, w * 0.86);
+        const cy = 92;
+        ctx.save();
+        if (!isNight) {
+          // Sol radiante del valle
+          const pulse = 1 + Math.sin(timeSec * 1.4) * 0.05;
+          const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 78 * pulse);
+          glow.addColorStop(0, "rgba(255, 241, 168, 0.95)");
+          glow.addColorStop(0.38, "rgba(255, 204, 77, 0.45)");
+          glow.addColorStop(1, "rgba(255, 204, 77, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 78 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#FFF3B0";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 23, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Luna creciente nocturna de Stardew
+          const glow = ctx.createRadialGradient(cx, cy, 6, cx, cy, 62);
+          glow.addColorStop(0, "rgba(255, 238, 170, 0.35)");
+          glow.addColorStop(1, "rgba(255, 238, 170, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dibujar media luna limpia en canvas temporal o con recorte
+          ctx.fillStyle = "#FFF1B8";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0B132C";
+          ctx.beginPath();
+          ctx.arc(cx - 7, cy - 4, 17, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       function spawnShootingStar() {
         shootingStar = {
           x: Math.random() * (w * 0.65) + w * 0.05,
@@ -3683,36 +4031,122 @@
         };
       }
 
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        const isDark = document.documentElement.classList.contains("dark");
-        const baseAlpha = isDark ? 0.82 : 0.32;
-        const shootingColor = (STAR_SETS[getActivePalette()] || STAR_SETS.neon).shooting;
+      function renderStardewScene(isDark, timeSec) {
+        drawStardewSunOrMoon(isDark, timeSec);
 
-        for (const s of stars) {
-          s.phase += s.speed;
-          s.y -= s.driftY;
-          if (s.y < -6) {
-            s.y = h + 6;
-            s.x = Math.random() * w;
-            s.color = pickStarColor();
+        if (!isDark) {
+          // === DÍA EN STARDEW VALLEY ===
+          for (const c of clouds) {
+            c.x += c.speed;
+            if (c.x - 90 > w) {
+              c.x = -90;
+              c.y = 38 + Math.random() * Math.max(90, h * 0.26);
+            }
+            drawPixelCloud(c.x, c.y, c.scale, c.alpha);
           }
-          const twinkle = (Math.sin(s.phase) + 1) * 0.5;
-          const alpha = baseAlpha * (0.28 + twinkle * 0.72);
 
-          if (s.isFourPoint) {
-            drawFourPointStar(s.x, s.y, s.r * 2.35, s.color, alpha);
-          } else {
+          drawValleyHills(false);
+
+          // Pétalos primaverales / mariposas flotando suavemente con la brisa
+          for (const p of critters) {
+            p.phase += p.speed;
+            p.x += Math.abs(p.vx) + 0.22 + Math.sin(p.phase) * 0.25;
+            p.y += Math.cos(p.phase * 0.8) * 0.28 + 0.12;
+            if (p.x > w + 12) p.x = -12;
+            if (p.y > h + 12) p.y = -12;
+
             ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = s.color;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(p.phase) * 0.6);
+            ctx.globalAlpha = 0.72;
+            ctx.fillStyle = p.petalColor;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, p.size * 1.15, p.size * 0.62, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else {
+          // === NOCHE EN STARDEW VALLEY ===
+          for (const s of stars) {
+            s.phase += s.speed;
+            const twinkle = (Math.sin(s.phase) + 1) * 0.5;
+            const alpha = 0.25 + twinkle * 0.72;
+            if (s.isFourPoint) {
+              drawFourPointStar(s.x, s.y * 0.82, s.r * 2.1, s.color, alpha);
+            } else {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = s.color;
+              // Estrellitas pixeladas sutiles
+              const sz = Math.max(1.5, Math.round(s.r * 1.3));
+              ctx.fillRect(Math.round(s.x), Math.round(s.y * 0.85), sz, sz);
+              ctx.restore();
+            }
+          }
+
+          drawValleyHills(true);
+
+          // Luciérnagas cálidas flotando en la noche del valle
+          for (const f of critters) {
+            f.phase += f.speed;
+            f.x += Math.sin(f.phase * 0.7) * 0.38;
+            f.y += Math.cos(f.phase * 0.9) * 0.28 - 0.06;
+            if (f.x < -10) f.x = w + 10;
+            if (f.x > w + 10) f.x = -10;
+            if (f.y < h * 0.35) f.y = h - 20;
+
+            const glowAlpha = 0.2 + ((Math.sin(f.phase * 1.3) + 1) * 0.5) * 0.75;
+            ctx.save();
+            const g = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.size * 3.6);
+            g.addColorStop(0, `rgba(255, 240, 130, ${glowAlpha})`);
+            g.addColorStop(0.45, `rgba(195, 255, 90, ${glowAlpha * 0.45})`);
+            g.addColorStop(1, "rgba(195, 255, 90, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.size * 3.6, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
         }
+      }
 
+      function tick(nowMs) {
+        ctx.clearRect(0, 0, w, h);
+        const pal = getActivePalette();
+        const isDark = document.documentElement.classList.contains("dark");
+        const timeSec = (nowMs || 0) * 0.001;
+
+        if (pal === "stardew") {
+          renderStardewScene(isDark, timeSec);
+        } else {
+          const baseAlpha = isDark ? 0.82 : 0.32;
+          for (const s of stars) {
+            s.phase += s.speed;
+            s.y -= s.driftY;
+            if (s.y < -6) {
+              s.y = h + 6;
+              s.x = Math.random() * w;
+              s.color = pickStarColor();
+            }
+            const twinkle = (Math.sin(s.phase) + 1) * 0.5;
+            const alpha = baseAlpha * (0.28 + twinkle * 0.72);
+
+            if (s.isFourPoint) {
+              drawFourPointStar(s.x, s.y, s.r * 2.35, s.color, alpha);
+            } else {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = s.color;
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Estrella fugaz ocasional en cualquier tema cuando es de noche
+        const shootingColor = (STAR_SETS[pal] || STAR_SETS.neon).shooting;
         if (!shootingStar && isDark && Math.random() < 0.0035) {
           spawnShootingStar();
         }
@@ -3751,7 +4185,6 @@
       resize();
       requestAnimationFrame(tick);
     })();
-
   </script>
 </body>
 </html>
