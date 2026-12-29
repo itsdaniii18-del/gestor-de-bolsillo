@@ -14,7 +14,6 @@
   <title>Gestor de Presupuesto y Tickets</title>
 
   <script>
-    // Aplicar tema guardado antes de pintar para evitar parpadeos
     (function() {
       const saved = localStorage.getItem("gp_theme");
       if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -70,7 +69,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. PANTALLA DE ACCESO Y REGISTRO PERSONAL (MULTIDISPOSITIVO Y PRIVADO)-->
+  <!-- 3. PANTALLA DE ACCESO, REGISTRO Y RECUPERACIÓN CON CÓDIGO ÚNICO       -->
   <!-- ===================================================================== -->
   <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100 dark:bg-slate-950">
     <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 space-y-5">
@@ -87,7 +86,7 @@
       </div>
 
       <!-- Pestañas Iniciar sesión / Crear cuenta -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+      <div id="authTabsBar" class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
           class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
           Iniciar sesión
@@ -114,9 +113,20 @@
         </div>
 
         <div id="loginPinWrap">
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tu PIN o contraseña personal</label>
-          <input type="password" id="loginPin" required placeholder="Introduce tu PIN o clave"
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Tu PIN o contraseña personal</label>
+            <button type="button" onclick="switchAuthTab('recover')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              ¿Olvidaste tu PIN?
+            </button>
+          </div>
+          <div class="relative">
+            <input type="password" id="loginPin" required placeholder="Introduce tu PIN o clave"
+              class="w-full pl-3 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPin', this)" tabindex="-1" title="Mostrar u ocultar clave"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
         </div>
 
         <!-- Migración de perfil anterior sin clave -->
@@ -124,8 +134,14 @@
           <p class="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
             Hemos encontrado tu perfil anterior. Elige ahora un PIN o contraseña personal para usarlo en todos tus dispositivos:
           </p>
-          <input type="password" id="claimNewPin" minlength="4" placeholder="Crea tu PIN o clave (mín. 4 caracteres)"
-            class="w-full px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <div class="relative">
+            <input type="password" id="claimNewPin" minlength="4" placeholder="Crea tu PIN o clave (mín. 4 caracteres)"
+              class="w-full pl-3 pr-10 py-2 rounded-xl border border-amber-300 dark:border-amber-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" onclick="togglePasswordVisibility('claimNewPin', this)" tabindex="-1" title="Mostrar u ocultar clave"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
         </div>
 
         <p id="loginError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl font-medium"></p>
@@ -153,20 +169,32 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">PIN o contraseña</label>
-            <input type="password" id="regPin" minlength="4" required placeholder="Mín. 4 caracteres"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="relative">
+              <input type="password" id="regPin" minlength="4" required placeholder="Mín. 4 caract."
+                class="w-full pl-3 pr-9 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="togglePasswordVisibility('regPin', this)" tabindex="-1"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Repite PIN / clave</label>
-            <input type="password" id="regPinConfirm" minlength="4" required placeholder="Confirmar"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="relative">
+              <input type="password" id="regPinConfirm" minlength="4" required placeholder="Confirmar"
+                class="w-full pl-3 pr-9 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="togglePasswordVisibility('regPinConfirm', this)" tabindex="-1"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre de la cuenta</label>
-            <input type="text" id="regLabel" value="Principal" required placeholder="Ej. Principal, Ahorros"
+            <input type="text" id="regLabel" value="Principal" required placeholder="Ej. Principal, Casa"
               class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
@@ -176,10 +204,64 @@
           </div>
         </div>
 
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+          Al crear tu cuenta se generará un <strong>código de recuperación único</strong> sin pedirte correo ni teléfono.
+        </p>
+
         <p id="registerError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl font-medium"></p>
 
         <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
-          Crear mi cuenta y entrar
+          Crear mi cuenta y obtener código
+        </button>
+      </form>
+
+      <!-- Formulario Recuperar PIN con Código Único -->
+      <form id="recoverForm" class="hidden space-y-3.5">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold text-slate-800 dark:text-slate-100">Recuperar acceso con código único</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Introduce tu código de respaldo para crear un nuevo PIN</p>
+          </div>
+          <button type="button" onclick="switchAuthTab('login')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">
+            Volver
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre</label>
+            <input type="text" id="recNombre" required placeholder="Tu nombre"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellidos</label>
+            <input type="text" id="recApellidos" required placeholder="Tus apellidos"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Código de recuperación único</label>
+          <input type="text" id="recCodeInput" required placeholder="Ej. REC-4829-X7B1"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nuevo PIN o contraseña (mín. 4 caracteres)</label>
+          <div class="relative">
+            <input type="password" id="recNewPin" minlength="4" required placeholder="Escribe tu nueva clave"
+              class="w-full pl-3 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('recNewPin', this)" tabindex="-1"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="recoverError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl font-medium"></p>
+
+        <button type="submit" id="btnRecoverSubmit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+          Restablecer PIN y entrar
         </button>
       </form>
     </div>
@@ -200,9 +282,10 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="font-bold text-sm sm:text-base leading-tight" id="activeUserName">Usuario</h1>
               <span id="activeAccountBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-medium">Principal</span>
+              <span id="sharedStatusBadge" class="hidden text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-semibold">Compartida</span>
               <span id="syncIndicator" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Sincronizado</span>
             </div>
-            <p class="text-[11px] text-slate-400">Sesión activa en tus dispositivos · Cuentas privadas a tu nombre</p>
+            <p id="headerSubtitle" class="text-[11px] text-slate-400">Sesión activa en tus dispositivos · Cuentas privadas a tu nombre</p>
           </div>
         </div>
 
@@ -213,6 +296,13 @@
 
           <button id="installPwaBtn" type="button" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
             Instalar App
+          </button>
+
+          <!-- Botón Cuenta Compartida directo tras crear/abrir cuenta -->
+          <button type="button" onclick="openSharedAccountModal()" id="btnSharedHeader"
+            class="text-xs bg-indigo-600/90 hover:bg-indigo-500 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span id="btnSharedHeaderText">Cuenta Compartida</span>
           </button>
 
           <button type="button" onclick="toggleDarkMode()" title="Alternar modo oscuro"
@@ -236,21 +326,32 @@
       </div>
     </header>
 
+    <!-- Banner de aviso si la cuenta aún no tiene código de recuperación generado -->
+    <div id="missingRecoveryBanner" class="hidden bg-amber-500/10 border-b border-amber-500/30 text-amber-800 dark:text-amber-300">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span><strong>Importante:</strong> Tu cuenta aún no tiene un código de recuperación único por si olvidas tu PIN.</span>
+        <button type="button" onclick="generateNewRecoveryCodeForCurrentUser()" class="font-bold underline hover:text-amber-600 dark:hover:text-amber-200">
+          Generar mi código de recuperación ahora
+        </button>
+      </div>
+    </div>
+
     <main class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
-      <!-- Tarjetas de resumen con iconos y barra de estado -->
+      <!-- Tarjetas de resumen con suma de saldos y desglose si es compartida -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- Dinero Base -->
+        <!-- Dinero Base (Suma en compartida) -->
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
               </span>
-              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Dinero Base</span>
+              <span id="statBaseLabel" class="text-xs font-medium text-slate-500 dark:text-slate-400">Dinero Base</span>
             </div>
             <button type="button" onclick="openBaseModal()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Ajustar</button>
           </div>
           <p id="statBase" class="text-xl font-bold text-slate-900 dark:text-white mt-3">0,00 €</p>
+          <p id="statBaseSharedSplit" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 truncate"></p>
         </div>
 
         <!-- Beneficios -->
@@ -265,6 +366,7 @@
             <span id="statIngresosCount" class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">0 mov.</span>
           </div>
           <p id="statIngresos" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">+0,00 €</p>
+          <p id="statIngresosSharedSplit" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 truncate"></p>
         </div>
 
         <!-- Total Gastos -->
@@ -279,22 +381,24 @@
             <span id="statGastosCount" class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">0 mov.</span>
           </div>
           <p id="statGastos" class="text-xl font-bold text-rose-600 dark:text-rose-400 mt-3">-0,00 €</p>
+          <p id="statGastosSharedSplit" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 truncate"></p>
         </div>
 
-        <!-- Saldo Disponible con barra de progreso -->
+        <!-- Saldo Disponible Conjunto + Individual -->
         <div class="bg-slate-900 dark:bg-slate-800/90 text-white p-4 rounded-2xl border border-slate-800 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-400">Saldo Disponible</span>
+            <span id="statDisponibleLabel" class="text-xs font-medium text-slate-400">Saldo Disponible</span>
             <span id="statPctBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">100%</span>
           </div>
           <p id="statDisponible" class="text-xl font-bold text-emerald-400 mt-2">0,00 €</p>
-          <div class="mt-2.5 w-full h-1.5 bg-slate-800 dark:bg-slate-950 rounded-full overflow-hidden">
+          <p id="statDisponibleSharedSplit" class="hidden text-[11px] text-slate-300 mt-1 truncate"></p>
+          <div class="mt-2 w-full h-1.5 bg-slate-800 dark:bg-slate-950 rounded-full overflow-hidden">
             <div id="statProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 100%"></div>
           </div>
         </div>
       </section>
 
-      <!-- Gráfico por categorías con colores e iconos -->
+      <!-- Reparto de gastos por categoría (Individual o Dividido por Persona con su rosco y sus gastos) -->
       <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -306,21 +410,8 @@
           </span>
         </div>
 
-        <div id="chartContainer" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <!-- Rosco SVG dinámico -->
-          <div class="md:col-span-4 flex flex-col items-center justify-center">
-            <div class="relative w-44 h-44 flex items-center justify-center">
-              <svg id="donutSvg" viewBox="0 0 42 42" class="w-44 h-44 -rotate-90"></svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
-                <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Gastos</span>
-                <span id="donutCenterAmount" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">0,00 €</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Barras y desglose con iconos -->
-          <div id="categoryBreakdownList" class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
+        <!-- Contenedor dinámico: 1 panel si es cuenta individual, 2 paneles divididos (uno por persona con su nombre, gráfico circular y lista) si es Cuenta Compartida -->
+        <div id="chartsDynamicWrapper"></div>
       </section>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -341,6 +432,21 @@
               </button>
             </div>
 
+            <!-- Selector de Persona (visible en Cuenta Compartida) -->
+            <div id="movPersonWrap" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">¿Quién realiza el movimiento?</label>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 rounded-xl">
+                <button type="button" id="btnMemberOwner" onclick="selectFormMember('owner')"
+                  class="py-2 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm truncate transition">
+                  Titular
+                </button>
+                <button type="button" id="btnMemberPartner" onclick="selectFormMember('partner')"
+                  class="py-2 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white truncate transition">
+                  Acompañante
+                </button>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Importe (€)</label>
@@ -356,7 +462,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Categoría</label>
-              <select id="movCategoria"
+              <select id="movCategoria" required
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </select>
             </div>
@@ -366,7 +472,7 @@
                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Concepto o motivo</label>
                 <span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Recomendado (opcional)</span>
               </div>
-              <input type="text" id="movConcepto" maxlength="140" placeholder="Ej. Cena, compra de ropa, ingreso extra..."
+              <input type="text" id="movConcepto" maxlength="140" placeholder="Ej. Factura luz, supermercado, nómina..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
@@ -377,7 +483,6 @@
                 <span class="text-[11px] text-slate-400 dark:text-slate-500">Imagen o PDF (opcional)</span>
               </div>
 
-              <!-- Inputs ocultos: selector de archivo general y cámara móvil directa -->
               <input type="file" id="movTicketFile" accept="image/*,application/pdf" class="hidden" />
               <input type="file" id="movTicketCamera" accept="image/*" capture="environment" class="hidden" />
 
@@ -404,7 +509,6 @@
                 </div>
               </div>
 
-              <!-- Previsualización del ticket cargado -->
               <div id="ticketPreviewBox" class="hidden mt-2.5 p-2.5 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 overflow-hidden">
                   <img id="ticketPreviewImg" src="" alt="Vista previa" onclick="previewRawImage(this.src, 'Vista previa del ticket')"
@@ -425,7 +529,7 @@
           </form>
         </section>
 
-        <!-- Historial de movimientos con buscador y filtro por mes -->
+        <!-- Historial de movimientos con filtro por persona, buscador y filtro por mes -->
         <section class="lg:col-span-7 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -438,9 +542,24 @@
             </button>
           </div>
 
+          <!-- Botones para seleccionar la persona deseada en Cuenta Compartida -->
+          <div id="historyPersonFilterBar" class="hidden mb-3 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl grid grid-cols-3 gap-1.5">
+            <button type="button" id="histPersonAll" onclick="setHistoryPersonFilter('todos')"
+              class="py-1.5 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm truncate transition">
+              Todos
+            </button>
+            <button type="button" id="histPersonOwner" onclick="setHistoryPersonFilter('owner')"
+              class="py-1.5 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white truncate transition">
+              Titular
+            </button>
+            <button type="button" id="histPersonPartner" onclick="setHistoryPersonFilter('partner')"
+              class="py-1.5 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white truncate transition">
+              Acompañante
+            </button>
+          </div>
+
           <!-- Barra de búsqueda + Filtro de Mes + Filtro de Categoría -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
-            <!-- Buscador -->
             <div class="sm:col-span-5 relative">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
               <input type="text" id="searchQueryInput" oninput="onFilterChange()" placeholder="Buscar concepto, importe..."
@@ -449,7 +568,6 @@
                 class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">×</button>
             </div>
 
-            <!-- Selector de Mes -->
             <div class="sm:col-span-3">
               <select id="filterMes" onchange="onFilterChange()"
                 class="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -457,7 +575,6 @@
               </select>
             </div>
 
-            <!-- Selector de Categoría -->
             <div class="sm:col-span-4">
               <select id="filterCategoria" onchange="onFilterChange()"
                 class="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -465,11 +582,17 @@
                 <option value="gasto">Solo gastos</option>
                 <option value="ingreso">Solo beneficios / ingresos</option>
                 <option value="con_ticket">Con ticket adjunto</option>
-                <option value="Ocio">Ocio</option>
-                <option value="Entretenimiento">Entretenimiento</option>
-                <option value="Ropa">Ropa</option>
+                <option value="Ocio y entretenimiento">Ocio y entretenimiento</option>
                 <option value="Comida">Comida</option>
+                <option value="Ropa">Ropa</option>
                 <option value="Turismo">Turismo</option>
+                <option value="Agua">Agua</option>
+                <option value="Luz">Luz</option>
+                <option value="Coche">Coche</option>
+                <option value="Seguro">Seguro</option>
+                <option value="Suscripciones">Suscripciones</option>
+                <option value="Hipoteca">Hipoteca</option>
+                <option value="Alquiler">Alquiler</option>
                 <option value="Otros gastos">Otros gastos</option>
               </select>
             </div>
@@ -479,6 +602,106 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: MOSTRAR CÓDIGO DE RECUPERACIÓN ÚNICO GENERADO                  -->
+  <!-- ===================================================================== -->
+  <div id="recoveryCodeModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Tu código de recuperación único</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Guárdalo en tus notas o hazle una captura</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Como no pedimos correo ni teléfono, este código es la <strong>única llave</strong> para crear un PIN nuevo si algún día olvidas tu contraseña. Por seguridad solo se muestra ahora:
+      </p>
+
+      <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex items-center justify-between gap-2">
+        <code id="generatedRecoveryCodeText" class="font-mono text-base font-bold tracking-wider text-emerald-700 dark:text-emerald-400 select-all">REC-0000-0000</code>
+        <button type="button" onclick="copyRecoveryCode()" id="btnCopyRecoveryCode"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white hover:bg-slate-800 dark:hover:bg-emerald-500 transition shrink-0">
+          Copiar
+        </button>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="document.getElementById('recoveryCodeModal').classList.add('hidden')"
+          class="w-full py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition">
+          Ya lo he guardado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIGURAR CUENTA COMPARTIDA                                   -->
+  <!-- ===================================================================== -->
+  <div id="sharedAccountModal" class="hidden fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Modo Cuenta Compartida</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Añade a otra persona sin que tenga que registrarse</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSharedAccountModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cerrar</button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Sus dineros base y saldos disponibles se sumarán en el resumen superior, mientras que los gráficos por categoría, el registro de movimientos y el filtro del historial quedarán divididos con el nombre de cada uno.
+      </p>
+
+      <form id="sharedAccountForm" class="space-y-3.5">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Persona 1 (Titular registrado)</p>
+          <div class="flex items-center justify-between text-xs">
+            <span id="sharedOwnerNameDisplay" class="font-bold text-slate-900 dark:text-white">Titular</span>
+            <span id="sharedOwnerBaseDisplay" class="text-slate-600 dark:text-slate-300">Base: 0,00 €</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Persona 2 (Integrante compartido)</p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre (y apellidos opcionales)</label>
+            <input type="text" id="sharedPartnerNameInput" required placeholder="Ej. Laura García"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Dinero base de esta persona (€)</label>
+            <input type="number" id="sharedPartnerBaseInput" step="0.01" value="0" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="btnDisableShared" onclick="disableSharedMode()"
+            class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+            Volver a modo individual
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeSharedAccountModal()"
+              class="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition">
+              Activar / Guardar compartida
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -503,6 +726,21 @@
           </button>
         </div>
 
+        <!-- Selector de persona al editar en Cuenta Compartida -->
+        <div id="editMovPersonWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Persona asociada</label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 rounded-xl">
+            <button type="button" id="editBtnMemberOwner" onclick="selectEditFormMember('owner')"
+              class="py-2 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm truncate transition">
+              Titular
+            </button>
+            <button type="button" id="editBtnMemberPartner" onclick="selectEditFormMember('partner')"
+              class="py-2 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 truncate transition">
+              Acompañante
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Importe (€)</label>
@@ -518,7 +756,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Categoría</label>
-          <select id="editMovCategoria"
+          <select id="editMovCategoria" required
             class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </select>
         </div>
@@ -529,7 +767,6 @@
             class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <!-- Gestión del ticket en edición -->
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ticket o comprobante</label>
           <input type="file" id="editTicketFile" accept="image/*,application/pdf" class="hidden" />
@@ -576,14 +813,27 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: AJUSTAR DINERO BASE                                            -->
+  <!-- MODAL: AJUSTAR DINERO BASE (INDIVIDUAL O AMBAS PERSONAS)              -->
   <!-- ===================================================================== -->
   <div id="baseModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Ajustar Dinero Base</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Este importe es la base sobre la que se suman los beneficios y se descuentan tus gastos en esta cuenta.</p>
-      <input type="number" id="modalBaseInput" step="0.01"
-        class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <p class="text-xs text-slate-500 dark:text-slate-400">Importe base sobre el que se suman beneficios y se descuentan gastos.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label id="modalOwnerBaseLabel" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tu dinero base (€)</label>
+          <input type="number" id="modalBaseInput" step="0.01"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div id="modalPartnerBaseWrap" class="hidden">
+          <label id="modalPartnerBaseLabel" class="block text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-1">Dinero base acompañante (€)</label>
+          <input type="number" id="modalPartnerBaseInput" step="0.01"
+            class="w-full px-3 py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeBaseModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
         <button type="button" onclick="saveBaseAmount()" class="px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white rounded-xl hover:bg-slate-800 dark:hover:bg-emerald-500">Guardar</button>
@@ -612,7 +862,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: MIS CUENTAS PERSONALES (SOLO LAS QUE TIENEN TU NOMBRE)         -->
+  <!-- MODAL: MIS CUENTAS PERSONALES + CÓDIGO RECUPERACIÓN + CAMBIAR PIN     -->
   <!-- ===================================================================== -->
   <div id="myAccountsModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-5">
@@ -627,7 +877,7 @@
       <form id="addOwnAccountForm" class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Añadir otra cuenta a mi nombre</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input type="text" id="newOwnAccountLabel" required placeholder="Etiqueta (ej. Ahorros, Viaje, Efectivo)"
+          <input type="text" id="newOwnAccountLabel" required placeholder="Etiqueta (ej. Casa, Ahorros, Viaje)"
             class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
           <input type="number" id="newOwnAccountBase" step="0.01" value="0" placeholder="Dinero base inicial (€)"
             class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
@@ -642,9 +892,27 @@
         <div id="ownAccountsList" class="space-y-2"></div>
       </div>
 
+      <!-- Cambiar PIN con botón del ojo integrado -->
+      <form id="changePinInlineForm" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Cambiar mi PIN / contraseña</label>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input type="password" id="newOwnPinInput" minlength="4" required placeholder="Nueva clave (mín. 4 caracteres)"
+              class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('newOwnPinInput', this)" tabindex="-1"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+          <button type="submit" class="px-3.5 py-2 bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold rounded-xl hover:bg-slate-800 dark:hover:bg-emerald-500 shrink-0">
+            Actualizar PIN
+          </button>
+        </div>
+      </form>
+
       <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="changeOwnPin()" class="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:underline">
-          Cambiar mi PIN / contraseña
+        <button type="button" onclick="generateNewRecoveryCodeForCurrentUser()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+          Generar / renovar código de recuperación único
         </button>
         <button type="button" onclick="logoutSession()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
           Cerrar sesión en este navegador
@@ -670,7 +938,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA PRINCIPAL FIREBASE + GRÁFICOS + FILTROS + EDICIÓN + TEMA       -->
+  <!-- LÓGICA PRINCIPAL FIREBASE + CUENTA COMPARTIDA + RECUPERACIÓN + PDF    -->
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -704,32 +972,98 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Iconos y paleta de colores fija por categoría
+    // Botón del ojo para ver/ocultar PIN o contraseña antes de iniciar sesión o guardar
+    const EYE_OPEN_SVG = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+    const EYE_CLOSED_SVG = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>';
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      if (btnEl) {
+        btnEl.innerHTML = isHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+      }
+    }
+
+    // Categorías actualizadas (Ocio y entretenimiento juntos + Agua, Luz, Coche, Seguro, Suscripciones, Hipoteca, Alquiler)
+    const CATS_GASTO = [
+      "Ocio y entretenimiento",
+      "Comida",
+      "Ropa",
+      "Turismo",
+      "Agua",
+      "Luz",
+      "Coche",
+      "Seguro",
+      "Suscripciones",
+      "Hipoteca",
+      "Alquiler",
+      "Otros gastos"
+    ];
+    const CATS_INGRESO = ["Beneficio", "Dinero recibido", "Reembolso", "Otros ingresos"];
+
+    // Compatibilidad automática con movimientos anteriores guardados como "Ocio" o "Entretenimiento"
+    function canonicalExpenseCategory(cat) {
+      if (cat === "Ocio" || cat === "Entretenimiento") return "Ocio y entretenimiento";
+      return CATS_GASTO.includes(cat) ? cat : "Otros gastos";
+    }
+
     const CATEGORY_META = {
-      "Ocio": {
+      "Ocio y entretenimiento": {
         color: "#8b5cf6",
         bgLight: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30",
         svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
-      },
-      "Entretenimiento": {
-        color: "#06b6d4",
-        bgLight: "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>'
-      },
-      "Ropa": {
-        color: "#ec4899",
-        bgLight: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>'
       },
       "Comida": {
         color: "#f59e0b",
         bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
         svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
       },
+      "Ropa": {
+        color: "#ec4899",
+        bgLight: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>'
+      },
       "Turismo": {
         color: "#3b82f6",
         bgLight: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
         svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      },
+      "Agua": {
+        color: "#0ea5e9",
+        bgLight: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.5a6.5 6.5 0 0013 0c0-4.4-6.5-11.5-6.5-11.5z"/></svg>'
+      },
+      "Luz": {
+        color: "#eab308",
+        bgLight: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-500/15 dark:text-yellow-300 dark:border-yellow-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
+      },
+      "Coche": {
+        color: "#ef4444",
+        bgLight: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14M5 11v6a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-6M7.5 14.5h.01M16.5 14.5h.01"/></svg>'
+      },
+      "Seguro": {
+        color: "#14b8a6",
+        bgLight: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>'
+      },
+      "Suscripciones": {
+        color: "#a855f7",
+        bgLight: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
+      },
+      "Hipoteca": {
+        color: "#6366f1",
+        bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>'
+      },
+      "Alquiler": {
+        color: "#f97316",
+        bgLight: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30",
+        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>'
       },
       "Otros gastos": {
         color: "#64748b",
@@ -757,13 +1091,15 @@
         svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>'
       }
     };
+    // Alias para movimientos antiguos con Ocio o Entretenimiento
+    CATEGORY_META["Ocio"] = CATEGORY_META["Ocio y entretenimiento"];
+    CATEGORY_META["Entretenimiento"] = CATEGORY_META["Ocio y entretenimiento"];
 
     const MONTH_NAMES_ES = [
       "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
       "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
     ];
 
-    // Modo oscuro conmutable
     function renderThemeIcons() {
       const isDark = document.documentElement.classList.contains("dark");
       const sunSvg = '<svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
@@ -783,14 +1119,12 @@
     }
     renderThemeIcons();
 
-    // Registro del Service Worker para PWA
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Gestión del botón Instalar App
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById("installPwaBtn");
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -826,10 +1160,47 @@
         .replace(/\s+/g, " ");
     }
 
+    function normalizeRecoveryCode(code) {
+      return (code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function generateRandomRecoveryCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const block = (len) => {
+        const arr = new Uint32Array(len);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, (n) => chars[n % chars.length]).join("");
+      };
+      return `REC-${block(4)}-${block(4)}`;
+    }
+
     async function hashSecret(fullNameNorm, secret) {
       const raw = `gp_v2:${fullNameNorm}:${secret.trim()}`;
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashRecoveryCode(fullNameNorm, code) {
+      const clean = normalizeRecoveryCode(code);
+      const raw = `gp_rec_v1:${fullNameNorm}:${clean}`;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showRecoveryCodeModal(plainCode) {
+      document.getElementById("generatedRecoveryCodeText").textContent = plainCode;
+      document.getElementById("btnCopyRecoveryCode").textContent = "Copiar";
+      document.getElementById("recoveryCodeModal").classList.remove("hidden");
+    }
+
+    async function copyRecoveryCode() {
+      const code = document.getElementById("generatedRecoveryCodeText").textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        document.getElementById("btnCopyRecoveryCode").textContent = "¡Copiado!";
+      } catch (_) {
+        alert("Tu código es: " + code);
+      }
     }
 
     function formatCurrency(num) {
@@ -852,21 +1223,20 @@
     }
 
     const SESSION_KEY = "gp_user_session_v2";
-    const CATS_GASTO = ["Ocio", "Entretenimiento", "Ropa", "Comida", "Turismo", "Otros gastos"];
-    const CATS_INGRESO = ["Beneficio", "Dinero recibido", "Reembolso", "Otros ingresos"];
 
     let db = null;
     let currentMovType = "gasto";
+    let selectedFormMember = "owner"; // "owner" | "partner"
+    let historyPersonFilter = "todos"; // "todos" | "owner" | "partner"
     let pendingTicketDataUrl = null;
     let pendingTicketName = null;
 
-    // Estado para edición de movimientos
     let editingMovementId = null;
     let editMovType = "gasto";
+    let editSelectedMember = "owner";
     let editTicketDataUrl = null;
     let editTicketName = null;
 
-    // Estado exclusivo del usuario autenticado
     let currentSession = null;
     let myAccounts = [];
     let activeProfile = null;
@@ -874,6 +1244,32 @@
     let unsubMyAccounts = null;
     let unsubMovements = null;
     let pendingLegacyClaimNorm = null;
+
+    function getOwnerFullName(prof = activeProfile) {
+      if (!prof) return "Titular";
+      return `${prof.nombre || ""} ${prof.apellidos || ""}`.trim() || "Titular";
+    }
+
+    function getPartnerFullName(prof = activeProfile) {
+      if (!prof || !prof.partnerName) return "Persona 2";
+      return prof.partnerName.trim();
+    }
+
+    function isSharedAccount(prof = activeProfile) {
+      return Boolean(prof && prof.isShared && prof.partnerName && prof.partnerName.trim());
+    }
+
+    function getMovementMemberRole(mov) {
+      return mov && mov.member === "partner" ? "partner" : "owner";
+    }
+
+    function getMovementMemberName(mov, prof = activeProfile) {
+      const role = getMovementMemberRole(mov);
+      if (role === "partner") {
+        return (prof && prof.partnerName) ? prof.partnerName : (mov.memberName || "Persona 2");
+      }
+      return getOwnerFullName(prof);
+    }
 
     function showScreen(screenId) {
       ["loadingScreen", "authScreen", "appScreen"].forEach((id) => {
@@ -883,17 +1279,26 @@
 
     function switchAuthTab(tab) {
       const isLogin = tab === "login";
+      const isReg = tab === "register";
+      const isRec = tab === "recover";
+
+      document.getElementById("authTabsBar").classList.toggle("hidden", isRec);
       document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", !isReg);
+      document.getElementById("recoverForm").classList.toggle("hidden", !isRec);
+
       document.getElementById("loginError").classList.add("hidden");
       document.getElementById("registerError").classList.add("hidden");
+      document.getElementById("recoverError").classList.add("hidden");
 
-      document.getElementById("tabLoginBtn").className = isLogin
-        ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
-      document.getElementById("tabRegisterBtn").className = !isLogin
-        ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
+      if (!isRec) {
+        document.getElementById("tabLoginBtn").className = isLogin
+          ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
+          : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
+        document.getElementById("tabRegisterBtn").className = isReg
+          ? "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
+          : "py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition";
+      }
     }
 
     function initFirebaseApp() {
@@ -948,8 +1353,21 @@
           saveSessionLocally({ ...currentSession, activeProfileId: chosen.id });
         }
 
+        // Mostrar banner si el usuario aún no generó su código de recuperación único
+        const hasRecCode = myAccounts.some((acc) => Boolean(acc.recoveryHash));
+        document.getElementById("missingRecoveryBanner").classList.toggle("hidden", hasRecCode);
+
+        // Si cambió a una cuenta individual, resetear filtro de persona
+        if (!isSharedAccount(activeProfile)) {
+          selectedFormMember = "owner";
+          historyPersonFilter = "todos";
+        }
+
         showScreen("appScreen");
+        syncSharedUiControls();
         renderProfileHeaderAndStats();
+        renderCategoryChart();
+        renderMovements();
         renderOwnAccountsModalList();
 
         if (profileChanged) {
@@ -979,7 +1397,6 @@
       });
     }
 
-    // Poblar selector de meses automáticamente según los movimientos existentes
     function populateMonthFilterOptions() {
       const sel = document.getElementById("filterMes");
       const prevVal = sel.value || "todos";
@@ -1007,7 +1424,123 @@
     }
 
     // =========================================================================
-    // AUTENTICACIÓN Y CREACIÓN DE CUENTAS
+    // CONTROLES DE CUENTA COMPARTIDA EN INTERFAZ
+    // =========================================================================
+    function syncSharedUiControls() {
+      if (!activeProfile) return;
+      const shared = isSharedAccount(activeProfile);
+      const ownerName = getOwnerFullName(activeProfile);
+      const partnerName = getPartnerFullName(activeProfile);
+
+      document.getElementById("sharedStatusBadge").classList.toggle("hidden", !shared);
+      document.getElementById("btnSharedHeaderText").textContent = shared
+        ? `Compartida (${partnerName.split(" ")[0]})`
+        : "Cuenta Compartida";
+
+      document.getElementById("headerSubtitle").textContent = shared
+        ? `Cuenta compartida entre ${ownerName} y ${partnerName}`
+        : "Sesión activa en tus dispositivos · Cuentas privadas a tu nombre";
+
+      // Selector de persona en Registrar movimiento
+      const formWrap = document.getElementById("movPersonWrap");
+      formWrap.classList.toggle("hidden", !shared);
+      if (shared) {
+        document.getElementById("btnMemberOwner").textContent = ownerName;
+        document.getElementById("btnMemberPartner").textContent = partnerName;
+        selectFormMember(selectedFormMember);
+      }
+
+      // Filtro de persona en Historial de movimientos
+      const histBar = document.getElementById("historyPersonFilterBar");
+      histBar.classList.toggle("hidden", !shared);
+      if (shared) {
+        document.getElementById("histPersonOwner").textContent = ownerName;
+        document.getElementById("histPersonPartner").textContent = partnerName;
+        updateHistoryPersonButtonsStyle();
+      }
+    }
+
+    function selectFormMember(role) {
+      selectedFormMember = role === "partner" ? "partner" : "owner";
+      const btnOwner = document.getElementById("btnMemberOwner");
+      const btnPartner = document.getElementById("btnMemberPartner");
+      const activeCls = "py-2 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm truncate transition";
+      const idleCls = "py-2 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white truncate transition";
+      btnOwner.className = selectedFormMember === "owner" ? activeCls : idleCls;
+      btnPartner.className = selectedFormMember === "partner" ? activeCls : idleCls;
+    }
+
+    function selectEditFormMember(role) {
+      editSelectedMember = role === "partner" ? "partner" : "owner";
+      const btnOwner = document.getElementById("editBtnMemberOwner");
+      const btnPartner = document.getElementById("editBtnMemberPartner");
+      const activeCls = "py-2 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm truncate transition";
+      const idleCls = "py-2 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 truncate transition";
+      btnOwner.className = editSelectedMember === "owner" ? activeCls : idleCls;
+      btnPartner.className = editSelectedMember === "partner" ? activeCls : idleCls;
+    }
+
+    function updateHistoryPersonButtonsStyle() {
+      const map = {
+        todos: document.getElementById("histPersonAll"),
+        owner: document.getElementById("histPersonOwner"),
+        partner: document.getElementById("histPersonPartner")
+      };
+      const activeCls = "py-1.5 px-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm truncate transition";
+      const idleCls = "py-1.5 px-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white truncate transition";
+      Object.keys(map).forEach((k) => {
+        if (map[k]) map[k].className = historyPersonFilter === k ? activeCls : idleCls;
+      });
+    }
+
+    function setHistoryPersonFilter(role) {
+      historyPersonFilter = role;
+      updateHistoryPersonButtonsStyle();
+      onFilterChange();
+    }
+
+    function openSharedAccountModal() {
+      if (!activeProfile) return;
+      document.getElementById("sharedOwnerNameDisplay").textContent = getOwnerFullName(activeProfile);
+      document.getElementById("sharedOwnerBaseDisplay").textContent = `Base: ${formatCurrency(activeProfile.dineroBase || 0)}`;
+      document.getElementById("sharedPartnerNameInput").value = activeProfile.partnerName || "";
+      document.getElementById("sharedPartnerBaseInput").value = activeProfile.partnerBase !== undefined ? activeProfile.partnerBase : 0;
+      document.getElementById("btnDisableShared").classList.toggle("hidden", !isSharedAccount(activeProfile));
+      document.getElementById("sharedAccountModal").classList.remove("hidden");
+    }
+
+    function closeSharedAccountModal() {
+      document.getElementById("sharedAccountModal").classList.add("hidden");
+    }
+
+    document.getElementById("sharedAccountForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeProfile) return;
+      const partnerName = document.getElementById("sharedPartnerNameInput").value.trim();
+      const partnerBase = parseFloat(document.getElementById("sharedPartnerBaseInput").value) || 0;
+      if (!partnerName) return;
+
+      await updateDoc(doc(db, "profiles", activeProfile.id), {
+        isShared: true,
+        partnerName,
+        partnerBase
+      });
+      closeSharedAccountModal();
+    });
+
+    async function disableSharedMode() {
+      if (!activeProfile) return;
+      if (!confirm("¿Desactivar el modo Cuenta Compartida en esta cuenta? Los movimientos guardados se conservarán.")) return;
+      await updateDoc(doc(db, "profiles", activeProfile.id), {
+        isShared: false
+      });
+      selectedFormMember = "owner";
+      historyPersonFilter = "todos";
+      closeSharedAccountModal();
+    }
+
+    // =========================================================================
+    // AUTENTICACIÓN, REGISTRO Y RECUPERACIÓN POR CÓDIGO ÚNICO
     // =========================================================================
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1058,9 +1591,13 @@
               return;
             }
             const newHash = await hashSecret(targetNorm, newPin);
+            const plainRecovery = generateRandomRecoveryCode();
+            const recHash = await hashRecoveryCode(targetNorm, plainRecovery);
+
             for (const lDoc of legacyDocs) {
               await updateDoc(doc(db, "profiles", lDoc.id), {
                 pinHash: newHash,
+                recoveryHash: recHash,
                 accountLabel: lDoc.accountLabel || "Principal",
                 linkedDeviceId: null,
                 linkedDeviceLabel: null
@@ -1082,6 +1619,7 @@
             };
             saveSessionLocally(sessionData);
             startUserRealtimeSync(sessionData);
+            showRecoveryCodeModal(plainRecovery);
             return;
           }
         }
@@ -1090,7 +1628,7 @@
         const matched = userDocs.filter((d) => d.pinHash === candidateHash);
 
         if (matched.length === 0) {
-          errEl.textContent = "El PIN o contraseña no coincide con el de tu cuenta.";
+          errEl.textContent = "El PIN o contraseña no coincide. Si no lo recuerdas, pulsa «¿Olvidaste tu PIN?».";
           errEl.classList.remove("hidden");
           return;
         }
@@ -1142,6 +1680,9 @@
         const existingSnap = await getDocs(query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm)));
         const pinHash = await hashSecret(targetNorm, pin);
 
+        let plainRecovery = null;
+        let recHash = null;
+
         if (!existingSnap.empty) {
           const existingDocs = existingSnap.docs.map((d) => d.data());
           const sameOwner = existingDocs.every((d) => d.pinHash && d.pinHash === pinHash);
@@ -1150,6 +1691,12 @@
             errEl.classList.remove("hidden");
             return;
           }
+          recHash = (existingDocs.find((d) => d.recoveryHash) || {}).recoveryHash || null;
+        }
+
+        if (!recHash) {
+          plainRecovery = generateRandomRecoveryCode();
+          recHash = await hashRecoveryCode(targetNorm, plainRecovery);
         }
 
         const newDocRef = await addDoc(collection(db, "profiles"), {
@@ -1157,8 +1704,12 @@
           apellidos,
           fullNameNorm: targetNorm,
           pinHash,
+          recoveryHash: recHash,
           accountLabel: label,
           dineroBase: base,
+          isShared: false,
+          partnerName: null,
+          partnerBase: 0,
           createdAt: Date.now()
         });
 
@@ -1175,15 +1726,104 @@
         };
         saveSessionLocally(sessionData);
         startUserRealtimeSync(sessionData);
+
+        if (plainRecovery) {
+          showRecoveryCodeModal(plainRecovery);
+        }
       } catch (err) {
         console.error(err);
         errEl.textContent = "No se pudo crear la cuenta en Firebase.";
         errEl.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Crear mi cuenta y entrar";
+        btn.textContent = "Crear mi cuenta y obtener código";
       }
     });
+
+    // Recuperar acceso mediante Código de Recuperación Único
+    document.getElementById("recoverForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("recNombre").value.trim();
+      const apellidos = document.getElementById("recApellidos").value.trim();
+      const recCode = document.getElementById("recCodeInput").value.trim();
+      const newPin = document.getElementById("recNewPin").value.trim();
+      const errEl = document.getElementById("recoverError");
+      const btn = document.getElementById("btnRecoverSubmit");
+      errEl.classList.add("hidden");
+
+      if (newPin.length < 4) {
+        errEl.textContent = "El nuevo PIN o contraseña debe tener al menos 4 caracteres.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const targetNorm = normalizeText(nombre + " " + apellidos);
+      btn.disabled = true;
+      btn.textContent = "Verificando código...";
+
+      try {
+        const snap = await getDocs(query(collection(db, "profiles"), where("fullNameNorm", "==", targetNorm)));
+        if (snap.empty) {
+          errEl.textContent = "No figura ningún usuario con ese nombre y apellidos.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const userDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const candidateRecHash = await hashRecoveryCode(targetNorm, recCode);
+        const validDocs = userDocs.filter((d) => d.recoveryHash && d.recoveryHash === candidateRecHash);
+
+        if (validDocs.length === 0) {
+          const anyHasRec = userDocs.some((d) => Boolean(d.recoveryHash));
+          errEl.textContent = anyHasRec
+            ? "El código de recuperación no es válido para este usuario. Revisa las letras y números."
+            : "Esta cuenta aún no tenía código de recuperación activado.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const newPinHash = await hashSecret(targetNorm, newPin);
+        for (const uDoc of userDocs) {
+          await updateDoc(doc(db, "profiles", uDoc.id), {
+            pinHash: newPinHash,
+            recoveryHash: candidateRecHash
+          });
+        }
+
+        document.getElementById("recoverForm").reset();
+        switchAuthTab("login");
+
+        const first = validDocs[0];
+        const sessionData = {
+          fullNameNorm: targetNorm,
+          pinHash: newPinHash,
+          nombre: first.nombre,
+          apellidos: first.apellidos,
+          activeProfileId: first.id
+        };
+        saveSessionLocally(sessionData);
+        startUserRealtimeSync(sessionData);
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = "Error al restablecer la clave en Firebase.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Restablecer PIN y entrar";
+      }
+    });
+
+    async function generateNewRecoveryCodeForCurrentUser() {
+      if (!currentSession || myAccounts.length === 0) return;
+      const plainCode = generateRandomRecoveryCode();
+      const recHash = await hashRecoveryCode(currentSession.fullNameNorm, plainCode);
+
+      for (const acc of myAccounts) {
+        await updateDoc(doc(db, "profiles", acc.id), { recoveryHash: recHash });
+      }
+      document.getElementById("missingRecoveryBanner").classList.add("hidden");
+      showRecoveryCodeModal(plainCode);
+    }
 
     function logoutSession() {
       if (unsubMyAccounts) { unsubMyAccounts(); unsubMyAccounts = null; }
@@ -1194,27 +1834,71 @@
       activeProfile = null;
       activeMovements = [];
       closeMyAccountsModal();
+      switchAuthTab("login");
       showScreen("authScreen");
     }
 
     // =========================================================================
-    // ESTADÍSTICAS SUPERIORES Y GRÁFICO POR CATEGORÍAS
+    // ESTADÍSTICAS SUPERIORES (SUMA EN COMPARTIDA + DESGLOSE) Y GRÁFICOS DIVIDIDOS
     // =========================================================================
     function switchActiveAccount(profileId) {
       const target = myAccounts.find((a) => a.id === profileId);
       if (!target || !currentSession) return;
       activeProfile = target;
+      selectedFormMember = "owner";
+      historyPersonFilter = "todos";
       saveSessionLocally({ ...currentSession, activeProfileId: target.id });
+      syncSharedUiControls();
       renderProfileHeaderAndStats();
+      renderCategoryChart();
       renderOwnAccountsModalList();
       subscribeToProfileMovements(target.id);
     }
 
+    function computeMemberFinancials(prof, movements) {
+      const ownerBase = Number(prof.dineroBase || 0);
+      const partnerBase = isSharedAccount(prof) ? Number(prof.partnerBase || 0) : 0;
+
+      let ownerIng = 0, ownerGas = 0, ownerIngCount = 0, ownerGasCount = 0;
+      let partnerIng = 0, partnerGas = 0, partnerIngCount = 0, partnerGasCount = 0;
+
+      movements.forEach((m) => {
+        const amt = Number(m.importe || 0);
+        const isPartner = isSharedAccount(prof) && getMovementMemberRole(m) === "partner";
+        if (m.tipo === "ingreso") {
+          if (isPartner) { partnerIng += amt; partnerIngCount++; }
+          else { ownerIng += amt; ownerIngCount++; }
+        } else {
+          if (isPartner) { partnerGas += amt; partnerGasCount++; }
+          else { ownerGas += amt; ownerGasCount++; }
+        }
+      });
+
+      const ownerDisp = ownerBase + ownerIng - ownerGas;
+      const partnerDisp = partnerBase + partnerIng - partnerGas;
+
+      return {
+        ownerBase, ownerIng, ownerGas, ownerDisp, ownerIngCount, ownerGasCount,
+        partnerBase, partnerIng, partnerGas, partnerDisp, partnerIngCount, partnerGasCount,
+        totalBase: ownerBase + partnerBase,
+        totalIng: ownerIng + partnerIng,
+        totalGas: ownerGas + partnerGas,
+        totalDisp: ownerDisp + partnerDisp,
+        totalIngCount: ownerIngCount + partnerIngCount,
+        totalGasCount: ownerGasCount + partnerGasCount
+      };
+    }
+
     function renderProfileHeaderAndStats() {
       if (!activeProfile) return;
-      const full = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      const shared = isSharedAccount(activeProfile);
+      const ownerName = getOwnerFullName(activeProfile);
+      const partnerName = getPartnerFullName(activeProfile);
+      const ownerShort = activeProfile.nombre || ownerName;
+      const partnerShort = partnerName.split(" ")[0] || partnerName;
+
       const accLabel = activeProfile.accountLabel || "Principal";
-      document.getElementById("activeUserName").textContent = full;
+      document.getElementById("activeUserName").textContent = shared ? `${ownerName} & ${partnerName}` : ownerName;
       document.getElementById("activeAccountBadge").textContent = accLabel;
       const initials = ((activeProfile.nombre[0] || "") + (activeProfile.apellidos[0] || "")).toUpperCase();
       document.getElementById("userInitials").textContent = initials;
@@ -1231,25 +1915,38 @@
         quickSelect.classList.add("hidden");
       }
 
-      const base = Number(activeProfile.dineroBase || 0);
-      const movIngresos = activeMovements.filter((m) => m.tipo === "ingreso");
-      const movGastos = activeMovements.filter((m) => m.tipo === "gasto");
-      const ingresos = movIngresos.reduce((acc, m) => acc + Number(m.importe || 0), 0);
-      const gastos = movGastos.reduce((acc, m) => acc + Number(m.importe || 0), 0);
-      const disponible = base + ingresos - gastos;
+      const fin = computeMemberFinancials(activeProfile, activeMovements);
 
-      document.getElementById("statBase").textContent = formatCurrency(base);
-      document.getElementById("statIngresos").textContent = "+" + formatCurrency(ingresos);
-      document.getElementById("statGastos").textContent = "-" + formatCurrency(gastos);
-      document.getElementById("statIngresosCount").textContent = `${movIngresos.length} mov.`;
-      document.getElementById("statGastosCount").textContent = `${movGastos.length} mov.`;
+      document.getElementById("statBaseLabel").textContent = shared ? "Dinero Base Conjunto" : "Dinero Base";
+      document.getElementById("statDisponibleLabel").textContent = shared ? "Saldo Disponible Total" : "Saldo Disponible";
+
+      document.getElementById("statBase").textContent = formatCurrency(fin.totalBase);
+      document.getElementById("statIngresos").textContent = "+" + formatCurrency(fin.totalIng);
+      document.getElementById("statGastos").textContent = "-" + formatCurrency(fin.totalGas);
+      document.getElementById("statIngresosCount").textContent = `${fin.totalIngCount} mov.`;
+      document.getElementById("statGastosCount").textContent = `${fin.totalGasCount} mov.`;
 
       const dispEl = document.getElementById("statDisponible");
-      dispEl.textContent = formatCurrency(disponible);
+      dispEl.textContent = formatCurrency(fin.totalDisp);
 
-      // Cálculo de porcentaje restante respecto a fondos totales (Base + Ingresos)
-      const totalFondos = base + ingresos;
-      let pct = totalFondos > 0 ? Math.round((disponible / totalFondos) * 100) : (disponible < 0 ? 0 : 100);
+      // Sub-líneas con desglose individual cuando es Cuenta Compartida
+      const baseSplitEl = document.getElementById("statBaseSharedSplit");
+      const ingSplitEl = document.getElementById("statIngresosSharedSplit");
+      const gasSplitEl = document.getElementById("statGastosSharedSplit");
+      const dispSplitEl = document.getElementById("statDisponibleSharedSplit");
+
+      if (shared) {
+        baseSplitEl.textContent = `${ownerShort}: ${formatCurrency(fin.ownerBase)} · ${partnerShort}: ${formatCurrency(fin.partnerBase)}`;
+        ingSplitEl.textContent = `${ownerShort}: +${formatCurrency(fin.ownerIng)} · ${partnerShort}: +${formatCurrency(fin.partnerIng)}`;
+        gasSplitEl.textContent = `${ownerShort}: -${formatCurrency(fin.ownerGas)} · ${partnerShort}: -${formatCurrency(fin.partnerGas)}`;
+        dispSplitEl.textContent = `${ownerShort}: ${formatCurrency(fin.ownerDisp)} · ${partnerShort}: ${formatCurrency(fin.partnerDisp)}`;
+        [baseSplitEl, ingSplitEl, gasSplitEl, dispSplitEl].forEach((el) => el.classList.remove("hidden"));
+      } else {
+        [baseSplitEl, ingSplitEl, gasSplitEl, dispSplitEl].forEach((el) => el.classList.add("hidden"));
+      }
+
+      const totalFondos = fin.totalBase + fin.totalIng;
+      let pct = totalFondos > 0 ? Math.round((fin.totalDisp / totalFondos) * 100) : (fin.totalDisp < 0 ? 0 : 100);
       const clampedPct = Math.max(0, Math.min(100, pct));
 
       const barEl = document.getElementById("statProgressBar");
@@ -1257,7 +1954,7 @@
       barEl.style.width = `${clampedPct}%`;
       badgeEl.textContent = totalFondos > 0 ? `${Math.max(0, pct)}% libre` : "Base 0 €";
 
-      if (disponible < 0 || clampedPct < 15) {
+      if (fin.totalDisp < 0 || clampedPct < 15) {
         dispEl.className = "text-xl font-bold text-rose-400 mt-2";
         barEl.className = "h-full bg-rose-500 rounded-full transition-all duration-300";
         badgeEl.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300";
@@ -1272,9 +1969,127 @@
       }
     }
 
+    function buildPersonDonutPanelHtml(personName, roleBadgeText, expensesList, isCompactSideBySide) {
+      const totalPersonGasto = expensesList.reduce((acc, m) => acc + Number(m.importe || 0), 0);
+      const totalsByCat = {};
+      CATS_GASTO.forEach((c) => { totalsByCat[c] = 0; });
+      expensesList.forEach((m) => {
+        const canonical = canonicalExpenseCategory(m.categoria);
+        totalsByCat[canonical] += Number(m.importe || 0);
+      });
+
+      const isDark = document.documentElement.classList.contains("dark");
+      const trackColor = isDark ? "#1e293b" : "#f1f5f9";
+      let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
+
+      if (totalPersonGasto > 0) {
+        let cumulativePct = 0;
+        CATS_GASTO.forEach((cat) => {
+          const val = totalsByCat[cat];
+          if (val <= 0) return;
+          const pct = (val / totalPersonGasto) * 100;
+          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+          circlesHtml += `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-cumulativePct}"></circle>`;
+          cumulativePct += pct;
+        });
+      }
+
+      // En modo compartido mostramos todas las categorías en las que ha gastado (y si aún no tiene gastos, todas a 0 o aviso limpio)
+      const catsToRender = isCompactSideBySide
+        ? CATS_GASTO.filter((c) => totalsByCat[c] > 0)
+        : CATS_GASTO;
+
+      let cardsHtml = "";
+      if (isCompactSideBySide && catsToRender.length === 0) {
+        cardsHtml = `
+          <div class="col-span-full py-6 px-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500">
+            Sin gastos registrados por ${escapeHtml(personName)} en este periodo.
+          </div>
+        `;
+      } else {
+        const targetCats = catsToRender.length > 0 ? catsToRender : CATS_GASTO;
+        cardsHtml = targetCats.map((cat) => {
+          const val = totalsByCat[cat];
+          const pct = totalPersonGasto > 0 ? Math.round((val / totalPersonGasto) * 100) : 0;
+          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+          return `
+            <div class="p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-white" style="background-color: ${meta.color}">
+                    ${meta.svg}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(val)}</span>
+                  <span class="text-[10px] text-slate-400 dark:text-slate-500 ml-0.5">(${pct}%)</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${meta.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (isCompactSideBySide) {
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 space-y-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escapeHtml(roleBadgeText)}</span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(personName)}</h3>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">
+                ${formatCurrency(totalPersonGasto)}
+              </span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-1">
+              <div class="relative w-36 h-36 flex items-center justify-center">
+                <svg viewBox="0 0 42 42" class="w-36 h-36 -rotate-90">${circlesHtml}</svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold truncate max-w-[90px]">${escapeHtml(personName.split(" ")[0])}</span>
+                  <span class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">${formatCurrency(totalPersonGasto)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // Diseño ancho cuando es cuenta individual (con el nombre del titular junto a su gráfico)
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-4 flex flex-col items-center justify-center">
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">${escapeHtml(personName)}</p>
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg viewBox="0 0 42 42" class="w-44 h-44 -rotate-90">${circlesHtml}</svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Gastos</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatCurrency(totalPersonGasto)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
     function renderCategoryChart() {
+      if (!activeProfile) return;
       const selectedMonth = document.getElementById("filterMes").value || "todos";
-      const periodText = selectedMonth === "todos" ? "Acumulado de todos los meses" : `Mes seleccionado: ${formatMonthLabel(selectedMonth)}`;
+      const periodText = selectedMonth === "todos"
+        ? "Acumulado de todos los meses"
+        : `Mes seleccionado: ${formatMonthLabel(selectedMonth)}`;
       document.getElementById("chartPeriodLabel").textContent = periodText;
 
       const expensesInPeriod = activeMovements.filter((m) => {
@@ -1285,69 +2100,38 @@
 
       const totalGasto = expensesInPeriod.reduce((acc, m) => acc + Number(m.importe || 0), 0);
       document.getElementById("chartTotalBadge").textContent = `${formatCurrency(totalGasto)} en gastos`;
-      document.getElementById("donutCenterAmount").textContent = formatCurrency(totalGasto);
 
-      const totalsByCat = {};
-      CATS_GASTO.forEach((c) => { totalsByCat[c] = 0; });
-      expensesInPeriod.forEach((m) => {
-        const c = totalsByCat[m.categoria] !== undefined ? m.categoria : "Otros gastos";
-        totalsByCat[c] += Number(m.importe || 0);
-      });
+      const wrapper = document.getElementById("chartsDynamicWrapper");
+      const ownerName = getOwnerFullName(activeProfile);
 
-      const svg = document.getElementById("donutSvg");
-      const breakdownEl = document.getElementById("categoryBreakdownList");
-      const isDark = document.documentElement.classList.contains("dark");
-      const trackColor = isDark ? "#1e293b" : "#f1f5f9";
+      if (isSharedAccount(activeProfile)) {
+        const partnerName = getPartnerFullName(activeProfile);
+        const ownerExpenses = expensesInPeriod.filter((m) => getMovementMemberRole(m) === "owner");
+        const partnerExpenses = expensesInPeriod.filter((m) => getMovementMemberRole(m) === "partner");
 
-      // Anillo base (Radio 15.9155 => circunferencia exacta = 100)
-      let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
-
-      if (totalGasto > 0) {
-        let cumulativePct = 0;
-        CATS_GASTO.forEach((cat) => {
-          const val = totalsByCat[cat];
-          if (val <= 0) return;
-          const pct = (val / totalGasto) * 100;
-          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
-          const dashArray = `${pct} ${100 - pct}`;
-          const dashOffset = -cumulativePct;
-          circlesHtml += `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.5" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"></circle>`;
-          cumulativePct += pct;
-        });
-      }
-      svg.innerHTML = circlesHtml;
-
-      // Tarjetas de categorías con barras e iconos
-      breakdownEl.innerHTML = CATS_GASTO.map((cat) => {
-        const val = totalsByCat[cat];
-        const pct = totalGasto > 0 ? Math.round((val / totalGasto) * 100) : 0;
-        const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
-
-        return `
-          <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white" style="background-color: ${meta.color}">
-                  ${meta.svg}
-                </span>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(cat)}</span>
-              </div>
-              <div class="text-right shrink-0">
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(val)}</span>
-                <span class="text-[11px] text-slate-400 dark:text-slate-500 ml-1">(${pct}%)</span>
-              </div>
-            </div>
-            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${meta.color}"></div>
-            </div>
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${buildPersonDonutPanelHtml(ownerName, "Titular", ownerExpenses, true)}
+            ${buildPersonDonutPanelHtml(partnerName, "Cuenta compartida", partnerExpenses, true)}
           </div>
         `;
-      }).join("");
+      } else {
+        wrapper.innerHTML = buildPersonDonutPanelHtml(ownerName, "Titular", expensesInPeriod, false);
+      }
     }
 
     // =========================================================================
-    // FORMULARIO PRINCIPAL Y ZONA DRAG & DROP / CÁMARA PARA TICKETS
+    // FORMULARIO PRINCIPAL CON "Elige una Categoría" + DRAG & DROP TICKETS
     // =========================================================================
+    function populateCategorySelectWithPlaceholder(selectEl, list, selectedVal = "") {
+      const placeholder = `<option value="" disabled ${!selectedVal ? "selected" : ""}>Elige una Categoría</option>`;
+      const opts = list.map((c) => `<option value="${c}" ${selectedVal === c ? "selected" : ""}>${c}</option>`).join("");
+      selectEl.innerHTML = placeholder + opts;
+      if (!selectedVal) {
+        selectEl.value = "";
+      }
+    }
+
     function setMovementType(type) {
       currentMovType = type;
       const btnGasto = document.getElementById("btnTypeGasto");
@@ -1357,11 +2141,11 @@
       if (type === "gasto") {
         btnGasto.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm transition";
         btnIngreso.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
-        select.innerHTML = CATS_GASTO.map((c) => `<option value="${c}">${c}</option>`).join("");
+        populateCategorySelectWithPlaceholder(select, CATS_GASTO, "");
       } else {
         btnIngreso.className = "py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm transition";
         btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
-        select.innerHTML = CATS_INGRESO.map((c) => `<option value="${c}">${c}</option>`).join("");
+        populateCategorySelectWithPlaceholder(select, CATS_INGRESO, "");
       }
     }
 
@@ -1484,7 +2268,14 @@
       const categoria = document.getElementById("movCategoria").value;
       const concepto = document.getElementById("movConcepto").value.trim();
 
+      if (!categoria) {
+        alert("Por favor, elige una categoría antes de guardar.");
+        return;
+      }
       if (!importe || importe <= 0 || !fecha) return;
+
+      const memberRole = isSharedAccount(activeProfile) ? selectedFormMember : "owner";
+      const memberName = memberRole === "partner" ? getPartnerFullName(activeProfile) : getOwnerFullName(activeProfile);
 
       btn.disabled = true;
       btn.textContent = "Guardando...";
@@ -1498,6 +2289,8 @@
           importe,
           fecha,
           concepto,
+          member: memberRole,
+          memberName,
           ticketDataUrl: pendingTicketDataUrl || null,
           ticketName: pendingTicketName || null,
           createdAt: Date.now()
@@ -1505,6 +2298,8 @@
 
         document.getElementById("movImporte").value = "";
         document.getElementById("movConcepto").value = "";
+        // Volver a dejar el selector en "Elige una Categoría"
+        document.getElementById("movCategoria").value = "";
         clearPendingTicket();
         setSyncBadge("Sincronizado", false);
       } catch (err) {
@@ -1526,14 +2321,19 @@
     }
 
     // =========================================================================
-    // BUSCADOR, FILTRO POR MES, HISTORIAL E ICONOS
+    // FILTROS DE HISTORIAL (PERSONA + BUSCADOR + MES + CATEGORÍA)
     // =========================================================================
     function getFilteredMovements() {
       const qNorm = normalizeText(document.getElementById("searchQueryInput").value || "");
       const mes = document.getElementById("filterMes").value || "todos";
       const catFilter = document.getElementById("filterCategoria").value || "todas";
+      const shared = isSharedAccount(activeProfile);
 
       return activeMovements.filter((m) => {
+        if (shared && historyPersonFilter !== "todos") {
+          if (getMovementMemberRole(m) !== historyPersonFilter) return false;
+        }
+
         if (mes !== "todos" && (!m.fecha || !m.fecha.startsWith(mes))) return false;
 
         if (catFilter === "gasto" || catFilter === "ingreso") {
@@ -1541,11 +2341,13 @@
         } else if (catFilter === "con_ticket") {
           if (!m.ticketDataUrl) return false;
         } else if (catFilter !== "todas") {
-          if (m.categoria !== catFilter) return false;
+          const movCatCanonical = m.tipo === "gasto" ? canonicalExpenseCategory(m.categoria) : m.categoria;
+          if (movCatCanonical !== catFilter && m.categoria !== catFilter) return false;
         }
 
         if (qNorm) {
-          const haystack = normalizeText(`${m.concepto || ""} ${m.categoria || ""} ${m.importe || ""} ${m.fecha || ""}`);
+          const personName = getMovementMemberName(m);
+          const haystack = normalizeText(`${m.concepto || ""} ${m.categoria || ""} ${m.importe || ""} ${m.fecha || ""} ${personName}`);
           if (!haystack.includes(qNorm)) return false;
         }
         return true;
@@ -1559,7 +2361,8 @@
       const hasAnyFilter =
         searchVal.trim() !== "" ||
         document.getElementById("filterMes").value !== "todos" ||
-        document.getElementById("filterCategoria").value !== "todas";
+        document.getElementById("filterCategoria").value !== "todas" ||
+        (isSharedAccount(activeProfile) && historyPersonFilter !== "todos");
       document.getElementById("btnResetFilters").classList.toggle("hidden", !hasAnyFilter);
 
       renderCategoryChart();
@@ -1575,6 +2378,8 @@
       document.getElementById("searchQueryInput").value = "";
       document.getElementById("filterMes").value = "todos";
       document.getElementById("filterCategoria").value = "todas";
+      historyPersonFilter = "todos";
+      updateHistoryPersonButtonsStyle();
       onFilterChange();
     }
 
@@ -1582,12 +2387,13 @@
       const list = document.getElementById("movementsList");
       const subSummary = document.getElementById("historySubSummary");
       const filtered = getFilteredMovements();
+      const shared = isSharedAccount(activeProfile);
 
       if (filtered.length === activeMovements.length) {
         subSummary.textContent = `${activeMovements.length} movimientos en total`;
       } else {
         const subNet = filtered.reduce((acc, m) => acc + (m.tipo === "ingreso" ? Number(m.importe) : -Number(m.importe)), 0);
-        subSummary.textContent = `Mostrando ${filtered.length} de ${activeMovements.length} · Balance filtro: ${formatCurrency(subNet)}`;
+        subSummary.textContent = `Mostrando ${filtered.length} de ${activeMovements.length} · Balance vista: ${formatCurrency(subNet)}`;
       }
 
       if (filtered.length === 0) {
@@ -1597,7 +2403,7 @@
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
             <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No hay movimientos en esta vista</p>
-            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xs">Registra un gasto o beneficio desde el panel izquierdo o cambia los filtros de búsqueda y mes.</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xs">Registra un gasto o beneficio desde el panel izquierdo o cambia la persona o filtros seleccionados.</p>
           </div>
         `;
         return;
@@ -1607,11 +2413,20 @@
         const isIngreso = m.tipo === "ingreso";
         const sign = isIngreso ? "+" : "-";
         const colorAmt = isIngreso ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
-        const meta = CATEGORY_META[m.categoria] || (isIngreso ? CATEGORY_META["Beneficio"] : CATEGORY_META["Otros gastos"]);
+        const displayCat = !isIngreso && (m.categoria === "Ocio" || m.categoria === "Entretenimiento")
+          ? "Ocio y entretenimiento"
+          : m.categoria;
+        const meta = CATEGORY_META[displayCat] || (isIngreso ? CATEGORY_META["Beneficio"] : CATEGORY_META["Otros gastos"]);
         const hasConcept = m.concepto && m.concepto.trim().length > 0;
         const conceptHtml = hasConcept
           ? `<p class="text-sm font-medium text-slate-800 dark:text-slate-100 break-words">${escapeHtml(m.concepto)}</p>`
           : `<p class="text-xs italic text-slate-400 dark:text-slate-500">Sin concepto especificado</p>`;
+
+        const role = getMovementMemberRole(m);
+        const personName = getMovementMemberName(m);
+        const personBadge = shared
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${role === 'partner' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30' : 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}">${escapeHtml(personName)}</span>`
+          : "";
 
         const ticketBtn = m.ticketDataUrl
           ? `<button type="button" onclick="viewTicket('${m.id}')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
@@ -1627,8 +2442,9 @@
                 ${meta.svg}
               </div>
               <div class="space-y-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.bgLight}">${escapeHtml(m.categoria)}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.bgLight}">${escapeHtml(displayCat)}</span>
+                  ${personBadge}
                   <span class="text-xs text-slate-400 dark:text-slate-500">${escapeHtml(m.fecha)}</span>
                 </div>
                 ${conceptHtml}
@@ -1651,7 +2467,7 @@
     // =========================================================================
     // EDICIÓN DE MOVIMIENTOS EXISTENTES
     // =========================================================================
-    function setEditMovementType(type, selectedCat = null) {
+    function setEditMovementType(type, selectedCat = "") {
       editMovType = type;
       const btnGasto = document.getElementById("editBtnTypeGasto");
       const btnIngreso = document.getElementById("editBtnTypeIngreso");
@@ -1666,10 +2482,11 @@
         btnGasto.className = "py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 transition";
       }
 
-      select.innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join("");
-      if (selectedCat && list.includes(selectedCat)) {
-        select.value = selectedCat;
-      }
+      const normalizedCat = (type === "gasto" && (selectedCat === "Ocio" || selectedCat === "Entretenimiento"))
+        ? "Ocio y entretenimiento"
+        : selectedCat;
+      const validCat = list.includes(normalizedCat) ? normalizedCat : "";
+      populateCategorySelectWithPlaceholder(select, list, validCat);
     }
 
     function openEditMovementModal(movId) {
@@ -1681,6 +2498,16 @@
       document.getElementById("editMovImporte").value = mov.importe;
       document.getElementById("editMovFecha").value = mov.fecha;
       document.getElementById("editMovConcepto").value = mov.concepto || "";
+
+      const shared = isSharedAccount(activeProfile);
+      document.getElementById("editMovPersonWrap").classList.toggle("hidden", !shared);
+      if (shared) {
+        document.getElementById("editBtnMemberOwner").textContent = getOwnerFullName(activeProfile);
+        document.getElementById("editBtnMemberPartner").textContent = getPartnerFullName(activeProfile);
+        selectEditFormMember(getMovementMemberRole(mov));
+      } else {
+        editSelectedMember = "owner";
+      }
 
       editTicketDataUrl = mov.ticketDataUrl || null;
       editTicketName = mov.ticketName || (mov.ticketDataUrl ? "Ticket guardado" : null);
@@ -1732,7 +2559,7 @@
 
     document.getElementById("editMovementForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!editingMovementId) return;
+      if (!editingMovementId || !activeProfile) return;
 
       const importe = parseFloat(document.getElementById("editMovImporte").value);
       const fecha = document.getElementById("editMovFecha").value;
@@ -1740,7 +2567,14 @@
       const concepto = document.getElementById("editMovConcepto").value.trim();
       const btn = document.getElementById("btnUpdateMovement");
 
+      if (!categoria) {
+        alert("Elige una categoría.");
+        return;
+      }
       if (!importe || importe <= 0 || !fecha) return;
+
+      const memberRole = isSharedAccount(activeProfile) ? editSelectedMember : "owner";
+      const memberName = memberRole === "partner" ? getPartnerFullName(activeProfile) : getOwnerFullName(activeProfile);
 
       btn.disabled = true;
       btn.textContent = "Actualizando...";
@@ -1753,6 +2587,8 @@
           fecha,
           categoria,
           concepto,
+          member: memberRole,
+          memberName,
           ticketDataUrl: editTicketDataUrl || null,
           ticketName: editTicketName || null
         });
@@ -1793,11 +2629,20 @@
     }
 
     // =========================================================================
-    // DINERO BASE Y CUENTAS PERSONALES
+    // DINERO BASE (TITULAR + INTEGRANTE EN COMPARTIDA) Y MIS CUENTAS
     // =========================================================================
     function openBaseModal() {
       if (!activeProfile) return;
+      const shared = isSharedAccount(activeProfile);
+      document.getElementById("modalOwnerBaseLabel").textContent = `Dinero base de ${getOwnerFullName(activeProfile)} (€)`;
       document.getElementById("modalBaseInput").value = activeProfile.dineroBase || 0;
+
+      const partnerWrap = document.getElementById("modalPartnerBaseWrap");
+      partnerWrap.classList.toggle("hidden", !shared);
+      if (shared) {
+        document.getElementById("modalPartnerBaseLabel").textContent = `Dinero base de ${getPartnerFullName(activeProfile)} (€)`;
+        document.getElementById("modalPartnerBaseInput").value = activeProfile.partnerBase || 0;
+      }
       document.getElementById("baseModal").classList.remove("hidden");
     }
 
@@ -1807,14 +2652,18 @@
 
     async function saveBaseAmount() {
       if (!activeProfile) return;
-      const val = parseFloat(document.getElementById("modalBaseInput").value) || 0;
-      await updateDoc(doc(db, "profiles", activeProfile.id), { dineroBase: val });
+      const valOwner = parseFloat(document.getElementById("modalBaseInput").value) || 0;
+      const payload = { dineroBase: valOwner };
+      if (isSharedAccount(activeProfile)) {
+        payload.partnerBase = parseFloat(document.getElementById("modalPartnerBaseInput").value) || 0;
+      }
+      await updateDoc(doc(db, "profiles", activeProfile.id), payload);
       closeBaseModal();
     }
 
     function openMyAccountsModal() {
       if (!activeProfile) return;
-      document.getElementById("modalOwnerName").textContent = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      document.getElementById("modalOwnerName").textContent = getOwnerFullName(activeProfile);
       renderOwnAccountsModalList();
       document.getElementById("myAccountsModal").classList.remove("hidden");
     }
@@ -1831,17 +2680,23 @@
       if (!label) return;
 
       if (myAccounts.some((a) => normalizeText(a.accountLabel || "Principal") === normalizeText(label))) {
-        alert("Ya tienes una cuenta con esa etiqueta. Elige un nombre distinto (por ejemplo, Ahorros o Viajes).");
+        alert("Ya tienes una cuenta con esa etiqueta. Elige un nombre distinto.");
         return;
       }
+
+      const existingRecHash = (myAccounts.find((a) => a.recoveryHash) || {}).recoveryHash || null;
 
       const newRef = await addDoc(collection(db, "profiles"), {
         nombre: activeProfile.nombre,
         apellidos: activeProfile.apellidos,
         fullNameNorm: currentSession.fullNameNorm,
         pinHash: currentSession.pinHash,
+        recoveryHash: existingRecHash,
         accountLabel: label,
         dineroBase: base,
+        isShared: false,
+        partnerName: null,
+        partnerBase: 0,
         createdAt: Date.now()
       });
 
@@ -1857,9 +2712,16 @@
       container.innerHTML = myAccounts.map((acc) => {
         const isCurrent = acc.id === activeProfile.id;
         const lbl = escapeHtml(acc.accountLabel || "Principal");
+        const shared = isSharedAccount(acc);
+        const totalBase = Number(acc.dineroBase || 0) + (shared ? Number(acc.partnerBase || 0) : 0);
+
         const badge = isCurrent
           ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold">En uso ahora</span>`
           : `<button type="button" onclick="switchActiveAccount('${acc.id}')" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Usar esta cuenta</button>`;
+
+        const sharedTag = shared
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold">Compartida con ${escapeHtml(acc.partnerName)}</span>`
+          : "";
 
         const deleteBtn = myAccounts.length > 1
           ? `<button type="button" onclick="deleteOwnAccount('${acc.id}')" class="text-xs text-rose-600 dark:text-rose-400 hover:underline">Eliminar</button>`
@@ -1868,11 +2730,12 @@
         return `
           <div class="p-3 rounded-xl border ${isCurrent ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-sm font-bold text-slate-900 dark:text-white">${lbl}</p>
+                ${sharedTag}
                 ${isCurrent ? badge : ''}
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(acc.nombre)} ${escapeHtml(acc.apellidos)} · Base: ${formatCurrency(acc.dineroBase)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(acc.nombre)} ${escapeHtml(acc.apellidos)} · Base total: ${formatCurrency(totalBase)}</p>
             </div>
             <div class="flex items-center gap-3">
               ${!isCurrent ? badge : ''}
@@ -1887,7 +2750,7 @@
     async function renameOwnAccount(accountId) {
       const acc = myAccounts.find((a) => a.id === accountId);
       if (!acc) return;
-      const nuevoLabel = prompt("Nombre o etiqueta de esta cuenta (ej. Principal, Ahorros, Viaje):", acc.accountLabel || "Principal");
+      const nuevoLabel = prompt("Nombre o etiqueta de esta cuenta (ej. Principal, Casa, Viaje):", acc.accountLabel || "Principal");
       if (!nuevoLabel || !nuevoLabel.trim()) return;
       await updateDoc(doc(db, "profiles", accountId), {
         accountLabel: nuevoLabel.trim()
@@ -1915,64 +2778,65 @@
       }
     }
 
-    async function changeOwnPin() {
+    document.getElementById("changePinInlineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       if (!currentSession) return;
-      const nuevo = prompt("Introduce tu nuevo PIN o contraseña personal (mínimo 4 caracteres):");
-      if (!nuevo) return;
-      if (nuevo.trim().length < 4) {
+      const input = document.getElementById("newOwnPinInput");
+      const nuevo = input.value.trim();
+      if (nuevo.length < 4) {
         alert("La clave debe tener al menos 4 caracteres.");
         return;
       }
-      const newHash = await hashSecret(currentSession.fullNameNorm, nuevo.trim());
+      const newHash = await hashSecret(currentSession.fullNameNorm, nuevo);
       for (const acc of myAccounts) {
         await updateDoc(doc(db, "profiles", acc.id), { pinHash: newHash });
       }
       saveSessionLocally({ ...currentSession, pinHash: newHash });
-      alert("Tu clave se ha actualizado. Usa la nueva cuando inicies sesión en otros dispositivos.");
-    }
+      input.value = "";
+      alert("Tu PIN / contraseña se ha actualizado.");
+    });
 
     // =========================================================================
-    // GENERACIÓN DE INFORME PDF (RESPETA FILTRO ACTIVO + RESUMEN + TICKETS)
+    // GENERACIÓN DE INFORME PDF COMPLETO (TODOS LOS MOVIMIENTOS DE CADA UNO SIN EXCEPCIONES)
     // =========================================================================
     async function exportToPDF() {
       if (!activeProfile) return;
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-      const fullName = `${activeProfile.nombre} ${activeProfile.apellidos}`;
+      const shared = isSharedAccount(activeProfile);
+      const ownerName = getOwnerFullName(activeProfile);
+      const partnerName = getPartnerFullName(activeProfile);
       const accLabel = activeProfile.accountLabel || "Principal";
-      const selectedMonth = document.getElementById("filterMes").value || "todos";
-      const listToExport = getFilteredMovements();
-      const isFiltered = listToExport.length !== activeMovements.length || selectedMonth !== "todos";
 
-      const base = Number(activeProfile.dineroBase || 0);
-      const totalIngresosGlobal = activeMovements.filter((m) => m.tipo === "ingreso").reduce((a, m) => a + Number(m.importe || 0), 0);
-      const totalGastosGlobal = activeMovements.filter((m) => m.tipo === "gasto").reduce((a, m) => a + Number(m.importe || 0), 0);
-      const disponibleGlobal = base + totalIngresosGlobal - totalGastosGlobal;
+      // Sin excepciones: siempre exporta TODOS los movimientos registrados de cada integrante en la cuenta
+      const allMovementsUnfiltered = [...activeMovements];
+      const fin = computeMemberFinancials(activeProfile, allMovementsUnfiltered);
 
       pdf.setFillColor(15, 23, 42);
       pdf.rect(0, 0, 210, 34, "F");
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(15);
       pdf.setFont("helvetica", "bold");
-      pdf.text("Informe de Presupuesto y Movimientos", 14, 14);
+      pdf.text("Informe Completo de Presupuesto y Movimientos", 14, 14);
       pdf.setFontSize(9.5);
       pdf.setFont("helvetica", "normal");
-      const periodoTxt = formatMonthLabel(selectedMonth);
-      pdf.text(`Titular: ${fullName} (${accLabel})   |   Periodo: ${periodoTxt}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 23);
-      if (isFiltered) {
-        pdf.setFontSize(8.5);
-        pdf.setTextColor(167, 243, 208);
-        pdf.text(`Vista filtrada activa (${listToExport.length} movimientos incluidos en la tabla)`, 14, 29.5);
-      }
+      const titularHeader = shared
+        ? `Cuenta Compartida (${accLabel}): ${ownerName} y ${partnerName}`
+        : `Titular: ${ownerName} (${accLabel})`;
+      pdf.text(`${titularHeader}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 23);
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(167, 243, 208);
+      pdf.text(`Incluye todos los movimientos registrados sin excepciones (${allMovementsUnfiltered.length} movimientos)`, 14, 29.5);
 
+      // Caja resumen global
       pdf.setFillColor(248, 250, 252);
       pdf.setDrawColor(226, 232, 240);
       pdf.roundedRect(14, 40, 182, 22, 3, 3, "FD");
 
       pdf.setTextColor(71, 85, 105);
       pdf.setFontSize(8.5);
-      pdf.text("DINERO BASE", 20, 47);
+      pdf.text(shared ? "BASE CONJUNTA" : "DINERO BASE", 20, 47);
       pdf.text("BENEFICIOS TOTALES", 66, 47);
       pdf.text("GASTOS TOTALES", 118, 47);
       pdf.text("SALDO DISPONIBLE", 156, 47);
@@ -1980,18 +2844,51 @@
       pdf.setFontSize(11);
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(15, 23, 42);
-      pdf.text(formatCurrency(base), 20, 55);
+      pdf.text(formatCurrency(fin.totalBase), 20, 55);
       pdf.setTextColor(5, 150, 105);
-      pdf.text("+" + formatCurrency(totalIngresosGlobal), 66, 55);
+      pdf.text("+" + formatCurrency(fin.totalIng), 66, 55);
       pdf.setTextColor(225, 29, 72);
-      pdf.text("-" + formatCurrency(totalGastosGlobal), 118, 55);
-      pdf.setTextColor(disponibleGlobal < 0 ? 225 : 15, disponibleGlobal < 0 ? 29 : 23, disponibleGlobal < 0 ? 72 : 42);
-      pdf.text(formatCurrency(disponibleGlobal), 156, 55);
+      pdf.text("-" + formatCurrency(fin.totalGas), 118, 55);
+      pdf.setTextColor(fin.totalDisp < 0 ? 225 : 15, fin.totalDisp < 0 ? 29 : 23, fin.totalDisp < 0 ? 72 : 42);
+      pdf.text(formatCurrency(fin.totalDisp), 156, 55);
+
+      let tableStartY = 68;
+
+      // Si es cuenta compartida, incluir tabla de desglose individual de cada persona antes del listado completo
+      if (shared) {
+        pdf.autoTable({
+          startY: 66,
+          head: [["Integrante", "Dinero Base", "Beneficios", "Gastos", "Saldo Disponible"]],
+          body: [
+            [
+              ownerName,
+              formatCurrency(fin.ownerBase),
+              "+" + formatCurrency(fin.ownerIng),
+              "-" + formatCurrency(fin.ownerGas),
+              formatCurrency(fin.ownerDisp)
+            ],
+            [
+              partnerName,
+              formatCurrency(fin.partnerBase),
+              "+" + formatCurrency(fin.partnerIng),
+              "-" + formatCurrency(fin.partnerGas),
+              formatCurrency(fin.partnerDisp)
+            ]
+          ],
+          styles: { fontSize: 8.5, cellPadding: 2.5 },
+          headStyles: { fillColor: [67, 56, 202], textColor: 255 },
+          columnStyles: {
+            0: { fontStyle: "bold" },
+            4: { halign: "right", fontStyle: "bold" }
+          }
+        });
+        tableStartY = pdf.lastAutoTable.finalY + 7;
+      }
 
       let ticketCounter = 0;
       const ticketsAnnex = [];
 
-      const rows = listToExport.map((m) => {
+      const rows = allMovementsUnfiltered.map((m) => {
         let ticketLabel = "No";
         if (m.ticketDataUrl) {
           ticketCounter++;
@@ -2000,10 +2897,16 @@
         }
         const sign = m.tipo === "ingreso" ? "+" : "-";
         const motivo = m.concepto && m.concepto.trim() ? m.concepto.trim() : "Sin especificar";
+        const person = getMovementMemberName(m);
+        const catDisplay = m.tipo === "gasto" && (m.categoria === "Ocio" || m.categoria === "Entretenimiento")
+          ? "Ocio y entretenimiento"
+          : m.categoria;
+
         return [
           m.fecha,
+          person,
           m.tipo === "ingreso" ? "Beneficio" : "Gasto",
-          m.categoria,
+          catDisplay,
           motivo,
           ticketLabel,
           `${sign}${formatCurrency(m.importe)}`
@@ -2011,13 +2914,13 @@
       });
 
       pdf.autoTable({
-        startY: 68,
-        head: [["Fecha", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
-        body: rows.length ? rows : [["-", "-", "-", "Sin movimientos en este filtro", "-", "0,00 €"]],
-        styles: { fontSize: 8.5, cellPadding: 2.8 },
+        startY: tableStartY,
+        head: [["Fecha", "Persona", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
+        body: rows.length ? rows : [["-", "-", "-", "-", "Sin movimientos registrados", "-", "0,00 €"]],
+        styles: { fontSize: 8, cellPadding: 2.5 },
         headStyles: { fillColor: [15, 23, 42], textColor: 255 },
         columnStyles: {
-          5: { halign: "right", fontStyle: "bold" }
+          6: { halign: "right", fontStyle: "bold" }
         }
       });
 
@@ -2049,25 +2952,35 @@
           pdf.setFillColor(241, 245, 249);
           pdf.roundedRect(14, cursorY, 182, blockH, 2, 2, "F");
 
-          pdf.setFontSize(9);
+          pdf.setFontSize(8.5);
           pdf.setFont("helvetica", "bold");
           pdf.setTextColor(15, 23, 42);
           const motivoTxt = item.concepto && item.concepto.trim() ? item.concepto.trim() : "Sin especificar";
-          pdf.text(`Ticket #${item.num} · ${item.fecha} · ${item.categoria} (${formatCurrency(item.importe)}) — ${motivoTxt}`, 18, cursorY + 7);
+          const whoTxt = getMovementMemberName(item);
+          pdf.text(`Ticket #${item.num} · ${item.fecha} · ${whoTxt} · ${item.categoria} (${formatCurrency(item.importe)}) — ${motivoTxt}`, 18, cursorY + 7);
 
           pdf.addImage(item.ticketDataUrl, "JPEG", 18, cursorY + 11, imgW, imgH);
           cursorY += blockH + 8;
         }
       }
 
-      const safeName = `${fullName}_${accLabel}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safeName = `${ownerName}_${accLabel}`.replace(/[^a-zA-Z0-9_-]/g, "_");
       pdf.save(`Presupuesto_${safeName}.pdf`);
     }
 
-    // Exponer funciones globales para los eventos onclick / onchange del HTML
+    // Exponer todas las funciones globales para los botones HTML
+    window.togglePasswordVisibility = togglePasswordVisibility;
     window.toggleDarkMode = toggleDarkMode;
     window.switchAuthTab = switchAuthTab;
+    window.copyRecoveryCode = copyRecoveryCode;
+    window.generateNewRecoveryCodeForCurrentUser = generateNewRecoveryCodeForCurrentUser;
     window.switchActiveAccount = switchActiveAccount;
+    window.openSharedAccountModal = openSharedAccountModal;
+    window.closeSharedAccountModal = closeSharedAccountModal;
+    window.disableSharedMode = disableSharedMode;
+    window.selectFormMember = selectFormMember;
+    window.selectEditFormMember = selectEditFormMember;
+    window.setHistoryPersonFilter = setHistoryPersonFilter;
     window.setMovementType = setMovementType;
     window.clearPendingTicket = clearPendingTicket;
     window.onFilterChange = onFilterChange;
@@ -2089,7 +3002,6 @@
     window.closeMyAccountsModal = closeMyAccountsModal;
     window.renameOwnAccount = renameOwnAccount;
     window.deleteOwnAccount = deleteOwnAccount;
-    window.changeOwnPin = changeOwnPin;
     window.logoutSession = logoutSession;
     window.exportToPDF = exportToPDF;
 
