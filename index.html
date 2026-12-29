@@ -22,17 +22,24 @@
         document.documentElement.classList.add("dark");
       }
       const savedPalette = localStorage.getItem("gp_palette") || "neon";
-      const validPalettes = ["neon", "astral", "stardew"];
+      const validPalettes = ["neon", "astral", "stardew", "twilight", "moonlight", "blush", "dusk", "vampire", "apricot", "petal"];
       const activePal = validPalettes.includes(savedPalette) ? savedPalette : "neon";
       document.documentElement.dataset.palette = activePal;
       const isDarkBoot = document.documentElement.classList.contains("dark");
+      const bootMetaMap = {
+        neon: isDarkBoot ? "#0A0A12" : "#f7f5ff",
+        astral: isDarkBoot ? "#031927" : "#eef6fc",
+        stardew: isDarkBoot ? "#1F1C25" : "#0579E6",
+        twilight: isDarkBoot ? "#1B1B3A" : "#6A4C7D",
+        moonlight: isDarkBoot ? "#141522" : "#F6F2E8",
+        blush: isDarkBoot ? "#1F181B" : "#604D53",
+        dusk: isDarkBoot ? "#1B1E26" : "#0D3B4E",
+        vampire: isDarkBoot ? "#0E0204" : "#571832",
+        apricot: isDarkBoot ? "#290024" : "#775533",
+        petal: isDarkBoot ? "#250209" : "#89235B"
+      };
       const meta = document.getElementById("metaThemeColor");
-      if (meta) {
-        const themeHex = activePal === "astral"
-          ? "#031927"
-          : (activePal === "stardew" ? (isDarkBoot ? "#1F1C25" : "#0579E6") : "#0A0A12");
-        meta.setAttribute("content", themeHex);
-      }
+      if (meta) meta.setAttribute("content", bootMetaMap[activePal] || "#0A0A12");
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -290,6 +297,412 @@
       --c-amber-950: 46 27 0;
     }
 
+    html[data-palette="twilight"] {
+      --c-slate-50: 247 244 250;
+      --c-slate-100: 236 231 245;
+      --c-slate-200: 215 209 232;
+      --c-slate-300: 185 178 208;
+      --c-slate-400: 145 137 180;
+      --c-slate-500: 123 141 179;
+      --c-slate-600: 106 76 125;
+      --c-slate-700: 62 53 99;
+      --c-slate-800: 41 38 79;
+      --c-slate-900: 33 32 69;
+      --c-slate-950: 27 27 58;
+      --c-emerald-50: 240 243 250;
+      --c-emerald-100: 223 230 245;
+      --c-emerald-200: 188 201 230;
+      --c-emerald-300: 151 170 209;
+      --c-emerald-400: 143 163 204;
+      --c-emerald-500: 123 141 179;
+      --c-emerald-600: 92 111 153;
+      --c-emerald-700: 71 88 125;
+      --c-emerald-800: 54 68 99;
+      --c-emerald-900: 38 49 74;
+      --c-emerald-950: 24 32 51;
+      --c-rose-50: 252 241 245;
+      --c-rose-100: 248 224 233;
+      --c-rose-200: 239 194 211;
+      --c-rose-300: 226 158 183;
+      --c-rose-400: 209 124 154;
+      --c-rose-500: 209 124 154;
+      --c-rose-600: 181 93 125;
+      --c-rose-700: 148 69 98;
+      --c-rose-800: 115 51 75;
+      --c-rose-900: 84 35 54;
+      --c-rose-950: 54 20 34;
+      --c-indigo-50: 245 242 248;
+      --c-indigo-100: 234 227 242;
+      --c-indigo-200: 211 200 227;
+      --c-indigo-300: 185 178 208;
+      --c-indigo-400: 154 130 173;
+      --c-indigo-500: 106 76 125;
+      --c-indigo-600: 106 76 125;
+      --c-indigo-700: 85 59 102;
+      --c-indigo-800: 65 44 79;
+      --c-indigo-900: 46 30 56;
+      --c-indigo-950: 29 18 36;
+      --c-amber-50: 255 245 238;
+      --c-amber-100: 255 232 217;
+      --c-amber-200: 255 208 179;
+      --c-amber-300: 255 176 124;
+      --c-amber-400: 255 176 124;
+      --c-amber-500: 240 149 91;
+      --c-amber-600: 212 120 63;
+      --c-amber-700: 173 92 43;
+      --c-amber-800: 133 68 29;
+      --c-amber-900: 94 47 19;
+      --c-amber-950: 59 28 10;
+    }
+
+    html[data-palette="moonlight"] {
+      --c-slate-50: 250 248 243;
+      --c-slate-100: 246 242 232;
+      --c-slate-200: 228 225 235;
+      --c-slate-300: 203 183 230;
+      --c-slate-400: 165 155 191;
+      --c-slate-500: 125 120 153;
+      --c-slate-600: 90 88 120;
+      --c-slate-700: 57 58 87;
+      --c-slate-800: 39 41 64;
+      --c-slate-900: 29 30 48;
+      --c-slate-950: 20 21 34;
+      --c-emerald-50: 240 248 252;
+      --c-emerald-100: 223 240 247;
+      --c-emerald-200: 184 216 230;
+      --c-emerald-300: 184 216 230;
+      --c-emerald-400: 154 200 220;
+      --c-emerald-500: 111 170 196;
+      --c-emerald-600: 73 134 163;
+      --c-emerald-700: 54 106 133;
+      --c-emerald-800: 39 80 102;
+      --c-emerald-900: 27 56 71;
+      --c-emerald-950: 16 35 46;
+      --c-rose-50: 254 244 248;
+      --c-rose-100: 252 230 238;
+      --c-rose-200: 249 200 218;
+      --c-rose-300: 244 167 196;
+      --c-rose-400: 244 167 196;
+      --c-rose-500: 227 132 168;
+      --c-rose-600: 199 99 137;
+      --c-rose-700: 163 73 108;
+      --c-rose-800: 125 53 81;
+      --c-rose-900: 89 36 57;
+      --c-rose-950: 56 21 35;
+      --c-indigo-50: 247 244 252;
+      --c-indigo-100: 238 232 248;
+      --c-indigo-200: 221 208 240;
+      --c-indigo-300: 203 183 230;
+      --c-indigo-400: 185 158 224;
+      --c-indigo-500: 155 123 201;
+      --c-indigo-600: 125 92 168;
+      --c-indigo-700: 99 70 138;
+      --c-indigo-800: 74 51 105;
+      --c-indigo-900: 52 35 74;
+      --c-indigo-950: 32 21 46;
+      --c-amber-50: 255 249 240;
+      --c-amber-100: 254 240 219;
+      --c-amber-200: 253 227 189;
+      --c-amber-300: 252 215 161;
+      --c-amber-400: 252 215 161;
+      --c-amber-500: 232 183 116;
+      --c-amber-600: 199 146 76;
+      --c-amber-700: 161 113 52;
+      --c-amber-800: 122 84 36;
+      --c-amber-900: 87 59 24;
+      --c-amber-950: 54 35 13;
+    }
+
+    html[data-palette="blush"] {
+      --c-slate-50: 255 245 245;
+      --c-slate-100: 255 219 218;
+      --c-slate-200: 213 197 200;
+      --c-slate-300: 184 174 177;
+      --c-slate-400: 157 163 164;
+      --c-slate-500: 126 114 118;
+      --c-slate-600: 96 77 83;
+      --c-slate-700: 77 61 66;
+      --c-slate-800: 59 47 51;
+      --c-slate-900: 43 34 37;
+      --c-slate-950: 31 24 27;
+      --c-emerald-50: 243 246 246;
+      --c-emerald-100: 227 232 232;
+      --c-emerald-200: 198 207 207;
+      --c-emerald-300: 174 183 184;
+      --c-emerald-400: 157 163 164;
+      --c-emerald-500: 126 135 136;
+      --c-emerald-600: 95 105 107;
+      --c-emerald-700: 74 82 84;
+      --c-emerald-800: 56 62 64;
+      --c-emerald-900: 39 44 45;
+      --c-emerald-950: 24 27 28;
+      --c-rose-50: 253 242 244;
+      --c-rose-100: 250 223 227;
+      --c-rose-200: 242 190 199;
+      --c-rose-300: 231 156 168;
+      --c-rose-400: 219 127 142;
+      --c-rose-500: 219 127 142;
+      --c-rose-600: 191 94 110;
+      --c-rose-700: 156 70 85;
+      --c-rose-800: 120 52 64;
+      --c-rose-900: 87 36 45;
+      --c-rose-950: 56 21 27;
+      --c-indigo-50: 248 245 246;
+      --c-indigo-100: 236 229 231;
+      --c-indigo-200: 213 197 200;
+      --c-indigo-300: 189 168 172;
+      --c-indigo-400: 161 136 142;
+      --c-indigo-500: 130 106 112;
+      --c-indigo-600: 96 77 83;
+      --c-indigo-700: 79 62 67;
+      --c-indigo-800: 61 47 51;
+      --c-indigo-900: 44 34 37;
+      --c-indigo-950: 28 21 23;
+      --c-amber-50: 255 246 245;
+      --c-amber-100: 255 219 218;
+      --c-amber-200: 247 193 191;
+      --c-amber-300: 235 163 160;
+      --c-amber-400: 224 138 134;
+      --c-amber-500: 201 113 109;
+      --c-amber-600: 171 88 84;
+      --c-amber-700: 138 68 65;
+      --c-amber-800: 105 51 49;
+      --c-amber-900: 74 35 34;
+      --c-amber-950: 46 21 20;
+    }
+
+    html[data-palette="dusk"] {
+      --c-slate-50: 255 246 244;
+      --c-slate-100: 253 234 230;
+      --c-slate-200: 242 210 204;
+      --c-slate-300: 207 169 166;
+      --c-slate-400: 158 125 130;
+      --c-slate-500: 115 85 96;
+      --c-slate-600: 74 42 58;
+      --c-slate-700: 59 38 53;
+      --c-slate-800: 42 35 48;
+      --c-slate-900: 34 36 48;
+      --c-slate-950: 27 30 38;
+      --c-emerald-50: 235 245 248;
+      --c-emerald-100: 207 230 238;
+      --c-emerald-200: 158 202 217;
+      --c-emerald-300: 105 172 194;
+      --c-emerald-400: 77 160 186;
+      --c-emerald-500: 34 116 143;
+      --c-emerald-600: 13 59 78;
+      --c-emerald-700: 11 50 66;
+      --c-emerald-800: 9 40 54;
+      --c-emerald-900: 7 30 41;
+      --c-emerald-950: 4 19 26;
+      --c-rose-50: 253 240 242;
+      --c-rose-100: 249 220 224;
+      --c-rose-200: 242 182 191;
+      --c-rose-300: 255 122 106;
+      --c-rose-400: 255 122 106;
+      --c-rose-500: 176 74 90;
+      --c-rose-600: 176 74 90;
+      --c-rose-700: 143 57 71;
+      --c-rose-800: 110 43 54;
+      --c-rose-900: 79 30 38;
+      --c-rose-950: 51 18 24;
+      --c-indigo-50: 248 242 245;
+      --c-indigo-100: 237 224 230;
+      --c-indigo-200: 214 188 200;
+      --c-indigo-300: 184 146 164;
+      --c-indigo-400: 153 107 129;
+      --c-indigo-500: 110 67 88;
+      --c-indigo-600: 74 42 58;
+      --c-indigo-700: 61 34 48;
+      --c-indigo-800: 48 26 37;
+      --c-indigo-900: 36 19 27;
+      --c-indigo-950: 23 11 17;
+      --c-amber-50: 255 244 241;
+      --c-amber-100: 255 229 223;
+      --c-amber-200: 255 199 186;
+      --c-amber-300: 255 160 138;
+      --c-amber-400: 255 160 138;
+      --c-amber-500: 242 130 104;
+      --c-amber-600: 212 99 74;
+      --c-amber-700: 173 75 54;
+      --c-amber-800: 133 56 39;
+      --c-amber-900: 94 39 27;
+      --c-amber-950: 59 23 16;
+    }
+
+    html[data-palette="vampire"] {
+      --c-slate-50: 251 246 248;
+      --c-slate-100: 243 230 236;
+      --c-slate-200: 223 187 202;
+      --c-slate-300: 196 153 172;
+      --c-slate-400: 158 120 142;
+      --c-slate-500: 124 93 114;
+      --c-slate-600: 97 66 88;
+      --c-slate-700: 69 40 59;
+      --c-slate-800: 43 20 32;
+      --c-slate-900: 28 10 17;
+      --c-slate-950: 14 2 4;
+      --c-emerald-50: 249 243 246;
+      --c-emerald-100: 240 225 232;
+      --c-emerald-200: 223 187 202;
+      --c-emerald-300: 223 187 202;
+      --c-emerald-400: 204 160 179;
+      --c-emerald-500: 158 115 137;
+      --c-emerald-600: 124 93 114;
+      --c-emerald-700: 99 73 91;
+      --c-emerald-800: 74 54 68;
+      --c-emerald-900: 51 36 47;
+      --c-emerald-950: 31 21 28;
+      --c-rose-50: 253 240 242;
+      --c-rose-100: 250 217 223;
+      --c-rose-200: 242 174 185;
+      --c-rose-300: 227 118 138;
+      --c-rose-400: 204 61 88;
+      --c-rose-500: 163 14 43;
+      --c-rose-600: 163 14 43;
+      --c-rose-700: 133 11 35;
+      --c-rose-800: 102 8 27;
+      --c-rose-900: 71 5 18;
+      --c-rose-950: 43 2 10;
+      --c-indigo-50: 248 242 247;
+      --c-indigo-100: 237 224 236;
+      --c-indigo-200: 214 187 211;
+      --c-indigo-300: 186 145 181;
+      --c-indigo-400: 156 108 151;
+      --c-indigo-500: 119 73 114;
+      --c-indigo-600: 119 73 114;
+      --c-indigo-700: 94 57 90;
+      --c-indigo-800: 71 43 68;
+      --c-indigo-900: 48 28 46;
+      --c-indigo-950: 28 15 27;
+      --c-amber-50: 252 244 247;
+      --c-amber-100: 247 228 236;
+      --c-amber-200: 223 187 202;
+      --c-amber-300: 212 163 183;
+      --c-amber-400: 199 138 163;
+      --c-amber-500: 166 106 131;
+      --c-amber-600: 135 81 104;
+      --c-amber-700: 107 62 81;
+      --c-amber-800: 79 45 60;
+      --c-amber-900: 54 30 40;
+      --c-amber-950: 33 17 24;
+    }
+
+    html[data-palette="apricot"] {
+      --c-slate-50: 248 250 238;
+      --c-slate-100: 242 245 226;
+      --c-slate-200: 227 222 164;
+      --c-slate-300: 199 184 125;
+      --c-slate-400: 158 132 88;
+      --c-slate-500: 119 85 51;
+      --c-slate-600: 94 63 36;
+      --c-slate-700: 77 29 69;
+      --c-slate-800: 61 13 54;
+      --c-slate-900: 50 5 44;
+      --c-slate-950: 41 0 36;
+      --c-emerald-50: 250 248 234;
+      --c-emerald-100: 242 238 206;
+      --c-emerald-200: 227 222 164;
+      --c-emerald-300: 227 222 164;
+      --c-emerald-400: 217 201 126;
+      --c-emerald-500: 181 158 76;
+      --c-emerald-600: 119 85 51;
+      --c-emerald-700: 97 68 40;
+      --c-emerald-800: 74 51 30;
+      --c-emerald-900: 54 36 21;
+      --c-emerald-950: 33 21 12;
+      --c-rose-50: 253 243 238;
+      --c-rose-100: 249 224 212;
+      --c-rose-200: 240 190 168;
+      --c-rose-300: 227 149 118;
+      --c-rose-400: 212 114 80;
+      --c-rose-500: 189 86 53;
+      --c-rose-600: 158 66 37;
+      --c-rose-700: 125 51 28;
+      --c-rose-800: 94 37 20;
+      --c-rose-900: 66 25 13;
+      --c-rose-950: 41 14 7;
+      --c-indigo-50: 247 242 246;
+      --c-indigo-100: 235 224 233;
+      --c-indigo-200: 209 184 206;
+      --c-indigo-300: 179 140 174;
+      --c-indigo-400: 148 98 142;
+      --c-indigo-500: 110 53 103;
+      --c-indigo-600: 79 24 72;
+      --c-indigo-700: 61 13 55;
+      --c-indigo-800: 41 0 36;
+      --c-indigo-900: 31 0 27;
+      --c-indigo-950: 20 0 18;
+      --c-amber-50: 252 246 238;
+      --c-amber-100: 247 232 212;
+      --c-amber-200: 237 208 170;
+      --c-amber-300: 224 178 123;
+      --c-amber-400: 212 149 77;
+      --c-amber-500: 212 149 77;
+      --c-amber-600: 181 121 54;
+      --c-amber-700: 145 94 39;
+      --c-amber-800: 110 70 28;
+      --c-amber-900: 77 48 18;
+      --c-amber-950: 48 29 10;
+    }
+
+    html[data-palette="petal"] {
+      --c-slate-50: 255 248 247;
+      --c-slate-100: 255 243 242;
+      --c-slate-200: 255 220 235;
+      --c-slate-300: 255 202 228;
+      --c-slate-400: 207 139 174;
+      --c-slate-500: 161 85 125;
+      --c-slate-600: 137 35 91;
+      --c-slate-700: 99 22 62;
+      --c-slate-800: 69 11 37;
+      --c-slate-900: 51 5 21;
+      --c-slate-950: 37 2 9;
+      --c-emerald-50: 255 245 250;
+      --c-emerald-100: 255 230 242;
+      --c-emerald-200: 255 202 228;
+      --c-emerald-300: 255 202 228;
+      --c-emerald-400: 255 170 212;
+      --c-emerald-500: 224 108 167;
+      --c-emerald-600: 137 35 91;
+      --c-emerald-700: 112 27 74;
+      --c-emerald-800: 87 20 57;
+      --c-emerald-900: 61 13 39;
+      --c-emerald-950: 38 7 24;
+      --c-rose-50: 255 240 248;
+      --c-rose-100: 255 217 238;
+      --c-rose-200: 255 168 216;
+      --c-rose-300: 255 102 192;
+      --c-rose-400: 247 42 163;
+      --c-rose-500: 241 2 145;
+      --c-rose-600: 212 2 127;
+      --c-rose-700: 171 2 102;
+      --c-rose-800: 130 1 78;
+      --c-rose-900: 92 1 55;
+      --c-rose-950: 56 0 33;
+      --c-indigo-50: 252 242 247;
+      --c-indigo-100: 247 223 236;
+      --c-indigo-200: 235 186 213;
+      --c-indigo-300: 218 142 184;
+      --c-indigo-400: 194 95 150;
+      --c-indigo-500: 137 35 91;
+      --c-indigo-600: 137 35 91;
+      --c-indigo-700: 110 27 73;
+      --c-indigo-800: 84 20 55;
+      --c-indigo-900: 59 13 38;
+      --c-indigo-950: 36 7 23;
+      --c-amber-50: 255 249 248;
+      --c-amber-100: 255 243 242;
+      --c-amber-200: 255 217 232;
+      --c-amber-300: 255 202 228;
+      --c-amber-400: 255 181 217;
+      --c-amber-500: 227 130 179;
+      --c-amber-600: 184 86 136;
+      --c-amber-700: 145 63 105;
+      --c-amber-800: 110 46 79;
+      --c-amber-900: 77 31 55;
+      --c-amber-950: 48 18 34;
+    }
+
     #cosmicStarCanvas {
       position: fixed;
       inset: 0;
@@ -535,6 +948,293 @@
     html.dark[data-palette="stardew"] #btnRecoverSubmit:hover {
       filter: brightness(1.1);
       box-shadow: 0 0 22px rgba(154, 168, 209, 0.45) !important;
+    }
+
+    /* === ESTILOS TEMA 4: TWILIGHT DREAM (#1B1B3A, #6A4C7D, #D17C9A, #FFB07C, #7B8DB3, #B9B2D0) === */
+    html[data-palette="twilight"] .dropzone-active {
+      border-color: #D17C9A !important;
+      background-color: rgba(209, 124, 154, 0.12) !important;
+    }
+    html.dark[data-palette="twilight"] body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(106, 76, 125, 0.42), transparent 42%),
+        radial-gradient(circle at 84% 16%, rgba(209, 124, 154, 0.25), transparent 38%),
+        radial-gradient(circle at 52% 92%, rgba(255, 176, 124, 0.16), transparent 45%),
+        #1B1B3A !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="twilight"] body {
+      background:
+        radial-gradient(circle at 14% 15%, rgba(185, 178, 208, 0.45), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(255, 176, 124, 0.28), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(209, 124, 154, 0.18), transparent 45%),
+        #F7F4FA !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="twilight"] header {
+      background: rgba(27, 27, 58, 0.88) !important;
+      border-bottom: 1px solid rgba(185, 178, 208, 0.26) !important;
+    }
+    html:not(.dark)[data-palette="twilight"] header {
+      background: linear-gradient(90deg, #1B1B3A 0%, #4A3560 55%, #6A4C7D 100%) !important;
+      border-bottom: 2px solid #FFB07C !important;
+    }
+    html[data-palette="twilight"] #balanceHeroCard {
+      background: linear-gradient(135deg, #1B1B3A 0%, #6A4C7D 62%, #9E587A 100%) !important;
+      border: 1px solid rgba(255, 176, 124, 0.50) !important;
+      box-shadow: 0 8px 24px rgba(27, 27, 58, 0.28) !important;
+    }
+    html[data-palette="twilight"] #btnSaveMovement,
+    html[data-palette="twilight"] #btnLoginSubmit,
+    html[data-palette="twilight"] #btnRegisterSubmit,
+    html[data-palette="twilight"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #6A4C7D 0%, #D17C9A 58%, #FFB07C 115%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(209, 124, 154, 0.32);
+    }
+
+    /* === ESTILOS TEMA 5: CRYSTAL MOONLIGHT (#B8D8E6, #CBB7E6, #F4A7C4, #FCD7A1, #F6F2E8) === */
+    html[data-palette="moonlight"] .dropzone-active {
+      border-color: #B8D8E6 !important;
+      background-color: rgba(184, 216, 230, 0.16) !important;
+    }
+    html.dark[data-palette="moonlight"] body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(184, 216, 230, 0.18), transparent 40%),
+        radial-gradient(circle at 82% 20%, rgba(203, 183, 230, 0.20), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(244, 167, 196, 0.15), transparent 44%),
+        #141522 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="moonlight"] body {
+      background:
+        radial-gradient(circle at 16% 16%, rgba(184, 216, 230, 0.48), transparent 42%),
+        radial-gradient(circle at 84% 16%, rgba(203, 183, 230, 0.42), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(252, 215, 161, 0.38), transparent 45%),
+        #F6F2E8 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="moonlight"] header {
+      background: rgba(20, 21, 34, 0.88) !important;
+      border-bottom: 1px solid rgba(203, 183, 230, 0.30) !important;
+    }
+    html:not(.dark)[data-palette="moonlight"] header {
+      background: linear-gradient(90deg, #2D324A 0%, #484266 55%, #5C4B6B 100%) !important;
+      border-bottom: 2px solid #B8D8E6 !important;
+    }
+    html[data-palette="moonlight"] #balanceHeroCard {
+      background: linear-gradient(135deg, #23273D 0%, #3E3659 55%, #593E58 100%) !important;
+      border: 1px solid rgba(184, 216, 230, 0.55) !important;
+      box-shadow: 0 8px 24px rgba(203, 183, 230, 0.22) !important;
+    }
+    html[data-palette="moonlight"] #btnSaveMovement,
+    html[data-palette="moonlight"] #btnLoginSubmit,
+    html[data-palette="moonlight"] #btnRegisterSubmit,
+    html[data-palette="moonlight"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #5B9BB8 0%, #9B7BC9 52%, #E384A8 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(155, 123, 201, 0.30);
+    }
+
+    /* === ESTILOS TEMA 6: SOFT BLUSH & STEEL (#FFDBDA, #DB7F8E, #D5C5C8, #9DA3A4, #604D53) === */
+    html[data-palette="blush"] .dropzone-active {
+      border-color: #DB7F8E !important;
+      background-color: rgba(219, 127, 142, 0.14) !important;
+    }
+    html.dark[data-palette="blush"] body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(219, 127, 142, 0.18), transparent 40%),
+        radial-gradient(circle at 84% 20%, rgba(157, 163, 164, 0.16), transparent 40%),
+        #1F181B !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="blush"] body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 219, 218, 0.70), transparent 44%),
+        radial-gradient(circle at 85% 18%, rgba(213, 197, 200, 0.55), transparent 42%),
+        #FFF7F7 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="blush"] header {
+      background: rgba(38, 29, 32, 0.90) !important;
+      border-bottom: 1px solid rgba(219, 127, 142, 0.32) !important;
+    }
+    html:not(.dark)[data-palette="blush"] header {
+      background: linear-gradient(90deg, #604D53 0%, #755C63 100%) !important;
+      border-bottom: 2px solid #FFDBDA !important;
+    }
+    html[data-palette="blush"] #balanceHeroCard {
+      background: linear-gradient(135deg, #604D53 0%, #4A3B40 58%, #7A4954 100%) !important;
+      border: 1px solid rgba(255, 219, 218, 0.50) !important;
+    }
+    html[data-palette="blush"] #btnSaveMovement,
+    html[data-palette="blush"] #btnLoginSubmit,
+    html[data-palette="blush"] #btnRegisterSubmit,
+    html[data-palette="blush"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #604D53 0%, #DB7F8E 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(219, 127, 142, 0.30);
+    }
+
+    /* === ESTILOS TEMA 7: DUSK HARMONY (#0D3B4E, #B04A5A, #FF7A6A, #FFA08A, #4A2A3A, #1B1E26) === */
+    html[data-palette="dusk"] .dropzone-active {
+      border-color: #FF7A6A !important;
+      background-color: rgba(255, 122, 106, 0.12) !important;
+    }
+    html.dark[data-palette="dusk"] body {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(13, 59, 78, 0.55), transparent 42%),
+        radial-gradient(circle at 85% 16%, rgba(176, 74, 90, 0.28), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(74, 42, 58, 0.42), transparent 46%),
+        #1B1E26 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="dusk"] body {
+      background:
+        radial-gradient(circle at 16% 14%, rgba(255, 160, 138, 0.32), transparent 40%),
+        radial-gradient(circle at 85% 16%, rgba(13, 59, 78, 0.12), transparent 38%),
+        #FFF6F4 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="dusk"] header {
+      background: rgba(27, 30, 38, 0.90) !important;
+      border-bottom: 1px solid rgba(255, 122, 106, 0.32) !important;
+    }
+    html:not(.dark)[data-palette="dusk"] header {
+      background: linear-gradient(90deg, #0D3B4E 0%, #4A2A3A 60%, #7A3548 100%) !important;
+      border-bottom: 2px solid #FFA08A !important;
+    }
+    html[data-palette="dusk"] #balanceHeroCard {
+      background: linear-gradient(135deg, #0D3B4E 0%, #4A2A3A 62%, #873848 100%) !important;
+      border: 1px solid rgba(255, 160, 138, 0.48) !important;
+    }
+    html[data-palette="dusk"] #btnSaveMovement,
+    html[data-palette="dusk"] #btnLoginSubmit,
+    html[data-palette="dusk"] #btnRegisterSubmit,
+    html[data-palette="dusk"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #0D3B4E 0%, #B04A5A 54%, #FF7A6A 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(176, 74, 90, 0.32);
+    }
+
+    /* === ESTILOS TEMA 8: VAMPIRE VELVET (#0E0204, #A30E2B, #DFBBCA, #774972, #7C5D72) === */
+    html[data-palette="vampire"] .dropzone-active {
+      border-color: #A30E2B !important;
+      background-color: rgba(163, 14, 43, 0.14) !important;
+    }
+    html.dark[data-palette="vampire"] body {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(163, 14, 43, 0.24), transparent 38%),
+        radial-gradient(circle at 84% 20%, rgba(119, 73, 114, 0.24), transparent 40%),
+        #0E0204 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="vampire"] body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(223, 187, 202, 0.55), transparent 42%),
+        radial-gradient(circle at 85% 16%, rgba(119, 73, 114, 0.14), transparent 38%),
+        #FBF6F8 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="vampire"] header {
+      background: rgba(14, 2, 4, 0.90) !important;
+      border-bottom: 1px solid rgba(163, 14, 43, 0.45) !important;
+    }
+    html:not(.dark)[data-palette="vampire"] header {
+      background: linear-gradient(90deg, #1F050B 0%, #571832 55%, #774972 100%) !important;
+      border-bottom: 2px solid #DFBBCA !important;
+    }
+    html[data-palette="vampire"] #balanceHeroCard {
+      background: linear-gradient(135deg, #1A0408 0%, #591125 58%, #774972 100%) !important;
+      border: 1px solid rgba(223, 187, 202, 0.45) !important;
+    }
+    html[data-palette="vampire"] #btnSaveMovement,
+    html[data-palette="vampire"] #btnLoginSubmit,
+    html[data-palette="vampire"] #btnRegisterSubmit,
+    html[data-palette="vampire"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #A30E2B 0%, #774972 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 18px rgba(163, 14, 43, 0.36);
+    }
+
+    /* === ESTILOS TEMA 9: GOLDEN VELVET (#F2F5E2, #E3DEA4, #D4954D, #775533, #290024) === */
+    html[data-palette="apricot"] .dropzone-active {
+      border-color: #D4954D !important;
+      background-color: rgba(212, 149, 77, 0.14) !important;
+    }
+    html.dark[data-palette="apricot"] body {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(212, 149, 77, 0.18), transparent 40%),
+        radial-gradient(circle at 82% 20%, rgba(119, 85, 51, 0.24), transparent 42%),
+        #290024 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="apricot"] body {
+      background:
+        radial-gradient(circle at 16% 16%, rgba(227, 222, 164, 0.60), transparent 44%),
+        radial-gradient(circle at 86% 16%, rgba(212, 149, 77, 0.22), transparent 38%),
+        #F2F5E2 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="apricot"] header {
+      background: rgba(41, 0, 36, 0.90) !important;
+      border-bottom: 1px solid rgba(212, 149, 77, 0.42) !important;
+    }
+    html:not(.dark)[data-palette="apricot"] header {
+      background: linear-gradient(90deg, #290024 0%, #572B29 55%, #775533 100%) !important;
+      border-bottom: 2px solid #E3DEA4 !important;
+    }
+    html[data-palette="apricot"] #balanceHeroCard {
+      background: linear-gradient(135deg, #290024 0%, #592832 56%, #775533 100%) !important;
+      border: 1px solid rgba(227, 222, 164, 0.50) !important;
+    }
+    html[data-palette="apricot"] #btnSaveMovement,
+    html[data-palette="apricot"] #btnLoginSubmit,
+    html[data-palette="apricot"] #btnRegisterSubmit,
+    html[data-palette="apricot"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #775533 0%, #D4954D 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(212, 149, 77, 0.32);
+    }
+
+    /* === ESTILOS TEMA 10: ELECTRIC PETAL (#FFF3F2, #FFCAE4, #F10291, #89235B, #250209) === */
+    html[data-palette="petal"] .dropzone-active {
+      border-color: #F10291 !important;
+      background-color: rgba(241, 2, 145, 0.12) !important;
+    }
+    html.dark[data-palette="petal"] body {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(241, 2, 145, 0.22), transparent 38%),
+        radial-gradient(circle at 84% 18%, rgba(137, 35, 91, 0.34), transparent 42%),
+        #250209 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="petal"] body {
+      background:
+        radial-gradient(circle at 16% 15%, rgba(255, 202, 228, 0.60), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(241, 2, 145, 0.10), transparent 36%),
+        #FFF3F2 !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="petal"] header {
+      background: rgba(37, 2, 9, 0.90) !important;
+      border-bottom: 1px solid rgba(241, 2, 145, 0.42) !important;
+    }
+    html:not(.dark)[data-palette="petal"] header {
+      background: linear-gradient(90deg, #250209 0%, #61123D 55%, #89235B 100%) !important;
+      border-bottom: 2px solid #FFCAE4 !important;
+    }
+    html[data-palette="petal"] #balanceHeroCard {
+      background: linear-gradient(135deg, #250209 0%, #89235B 62%, #C40878 100%) !important;
+      border: 1px solid rgba(255, 202, 228, 0.50) !important;
+    }
+    html[data-palette="petal"] #btnSaveMovement,
+    html[data-palette="petal"] #btnLoginSubmit,
+    html[data-palette="petal"] #btnRegisterSubmit,
+    html[data-palette="petal"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #89235B 0%, #F10291 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 18px rgba(241, 2, 145, 0.34);
     }
 
     @keyframes twinkleStar {
@@ -907,7 +1607,7 @@
                     </span>
                   </button>
 
-                  <div id="themeSubmenuPanel" class="hidden mt-1 mx-1 p-1.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1">
+                  <div id="themeSubmenuPanel" class="hidden mt-1 mx-1 p-1.5 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1 max-h-64 overflow-y-auto">
                     <button type="button" id="btnThemeNeon" onclick="setAppPalette('neon')"
                       class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
                       <span class="flex items-center gap-2 min-w-0">
@@ -948,6 +1648,104 @@
                         <span class="font-semibold text-white truncate">Stardew Valley (Día/Noche)</span>
                       </span>
                       <span id="checkThemeStardew" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeTwilight" onclick="setAppPalette('twilight')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#1B1B3A"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#6A4C7D"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#D17C9A"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FFB07C"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Twilight Dream</span>
+                      </span>
+                      <span id="checkThemeTwilight" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeMoonlight" onclick="setAppPalette('moonlight')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#B8D8E6"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#CBB7E6"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#F4A7C4"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FCD7A1"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Crystal Moonlight</span>
+                      </span>
+                      <span id="checkThemeMoonlight" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeBlush" onclick="setAppPalette('blush')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FFDBDA"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#DB7F8E"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#9DA3A4"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#604D53"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Soft Blush &amp; Steel</span>
+                      </span>
+                      <span id="checkThemeBlush" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeDusk" onclick="setAppPalette('dusk')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#0D3B4E"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#B04A5A"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FF7A6A"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#4A2A3A"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Dusk Harmony</span>
+                      </span>
+                      <span id="checkThemeDusk" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeVampire" onclick="setAppPalette('vampire')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#0E0204"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#A30E2B"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#DFBBCA"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#774972"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Vampire Velvet</span>
+                      </span>
+                      <span id="checkThemeVampire" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeApricot" onclick="setAppPalette('apricot')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#F2F5E2"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#E3DEA4"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#D4954D"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#290024"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Golden Velvet</span>
+                      </span>
+                      <span id="checkThemeApricot" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemePetal" onclick="setAppPalette('petal')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FFF3F2"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FFCAE4"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#F10291"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#89235B"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Electric Petal</span>
+                      </span>
+                      <span id="checkThemePetal" class="hidden text-emerald-400 font-bold text-xs">✓</span>
                     </button>
                   </div>
                 </div>
@@ -1731,12 +2529,153 @@
         "Dinero recibido": { color: "#F5B000", iconText: "#2E1B00", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
         "Reembolso": { color: "#4FA6EE", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
         "Otros ingresos": { color: "#7FD149", iconText: "#163508", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
+      },
+      twilight: {
+        "Ocio y entretenimiento": { color: "#D17C9A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#FFB07C", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#6A4C7D", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#8FA3CC", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#B9B2D0", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#B55D7D", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#5C6F99", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#85629E", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#3E3563", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E39568", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFB07C", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#B9B2D0", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#D17C9A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      moonlight: {
+        "Ocio y entretenimiento": { color: "#F4A7C4", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#FCD7A1", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#CBB7E6", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#B8D8E6", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#8FC2D9", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#F6F2E8", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#E384A8", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#9B7BC9", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#B49CE0", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#6E7391", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E8B774", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#8D92AD", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#B8D8E6", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FCD7A1", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#CBB7E6", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F4A7C4", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      blush: {
+        "Ocio y entretenimiento": { color: "#DB7F8E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#FFDBDA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#604D53", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#B3BCBD", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#D5C5C8", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#BF5E6E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#7E8788", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#8C727A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#604D53", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E8B5B3", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFDBDA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#D5C5C8", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#DB7F8E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      dusk: {
+        "Ocio y entretenimiento": { color: "#FF7A6A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#B04A5A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#0D3B4E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#22748F", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#B04A5A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#175670", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#4A2A3A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#362330", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E87A64", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#6B5360", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#22748F", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#0D3B4E", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#FF7A6A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      vampire: {
+        "Ocio y entretenimiento": { color: "#A30E2B", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#7C5D72", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#9E788E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#850B23", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#614258", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#45283B", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#B8849B", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#7C5D72", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#C99BB0", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#A30E2B", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      apricot: {
+        "Ocio y entretenimiento": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#775533", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#B57936", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#9E8458", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#9E4225", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#775533", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#6E3567", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#4F1848", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#826649", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#B59E4C", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F2F5E2", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
+      petal: {
+        "Ocio y entretenimiento": { color: "#F10291", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#FFCAE4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Ropa": { color: "#89235B", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Turismo": { color: "#C25F96", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Agua": { color: "#E06CA7", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#FFF3F2", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#D4027F", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#89235B", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#A82B70", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#541437", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#FF99CC", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#7D3C60", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#FFCAE4", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFF3F2", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#E06CA7", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F10291", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       }
+    };
+
+    const ALL_PALETTE_KEYS = ["neon", "astral", "stardew", "twilight", "moonlight", "blush", "dusk", "vampire", "apricot", "petal"];
+
+    const PALETTE_INFO = {
+      neon:      { short: "Neon",      badge: "✦ Neon Afterparty",       darkHex: "#0A0A12", lightHex: "#f7f5ff", trackDark: "#1c1833", trackLight: "#e6dfff", pdfPri: [10, 10, 18],   pdfAcc: [138, 43, 255],  pdfSub: [0, 245, 255] },
+      astral:    { short: "Astral",    badge: "✦ Astral Ink & Ember",    darkHex: "#031927", lightHex: "#eef6fc", trackDark: "#0d3147", trackLight: "#C8E0F4", pdfPri: [3, 25, 39],    pdfAcc: [80, 138, 168],  pdfSub: [200, 224, 244] },
+      stardew:   { short: "Stardew",   badge: "Stardew Valley",          darkHex: "#1F1C25", lightHex: "#0579E6", trackDark: "#243056", trackLight: "#E8D3A2", pdfPri: [91, 52, 23],   pdfAcc: [75, 163, 34],   pdfSub: [255, 218, 102] },
+      twilight:  { short: "Twilight",  badge: "✦ Twilight Dream",        darkHex: "#1B1B3A", lightHex: "#6A4C7D", trackDark: "#2F2A57", trackLight: "#E4DFF0", pdfPri: [27, 27, 58],   pdfAcc: [106, 76, 125],  pdfSub: [255, 176, 124] },
+      moonlight: { short: "Moonlight", badge: "✦ Crystal Moonlight",     darkHex: "#141522", lightHex: "#F6F2E8", trackDark: "#2A2C45", trackLight: "#E6E1EC", pdfPri: [35, 39, 61],   pdfAcc: [125, 92, 168],  pdfSub: [184, 216, 230] },
+      blush:     { short: "Blush",     badge: "✦ Soft Blush & Steel",    darkHex: "#1F181B", lightHex: "#604D53", trackDark: "#3D3035", trackLight: "#EADCE0", pdfPri: [96, 77, 83],   pdfAcc: [219, 127, 142], pdfSub: [255, 219, 218] },
+      dusk:      { short: "Dusk",      badge: "✦ Dusk Harmony",          darkHex: "#1B1E26", lightHex: "#0D3B4E", trackDark: "#2D2838", trackLight: "#F2DAD5", pdfPri: [13, 59, 78],   pdfAcc: [176, 74, 90],   pdfSub: [255, 160, 138] },
+      vampire:   { short: "Vampire",   badge: "✦ Vampire Velvet",        darkHex: "#0E0204", lightHex: "#571832", trackDark: "#2E1522", trackLight: "#EAD6DF", pdfPri: [14, 2, 4],     pdfAcc: [163, 14, 43],   pdfSub: [223, 187, 202] },
+      apricot:   { short: "Golden",    badge: "✦ Golden Velvet",         darkHex: "#290024", lightHex: "#775533", trackDark: "#45153E", trackLight: "#E3DEA4", pdfPri: [41, 0, 36],    pdfAcc: [119, 85, 51],   pdfSub: [227, 222, 164] },
+      petal:     { short: "Petal",     badge: "✦ Electric Petal",        darkHex: "#250209", lightHex: "#89235B", trackDark: "#4A0D29", trackLight: "#FFD9EC", pdfPri: [37, 2, 9],     pdfAcc: [137, 35, 91],   pdfSub: [255, 202, 228] }
     };
 
     function getActivePalette() {
       const p = document.documentElement.dataset.palette;
-      return (p === "astral" || p === "stardew") ? p : "neon";
+      return ALL_PALETTE_KEYS.includes(p) ? p : "neon";
     }
 
     function getCategoryMeta(cat, isIngresoFallback = false) {
@@ -1778,13 +2717,11 @@
     function syncPaletteUiState() {
       const pal = getActivePalette();
       const isDark = document.documentElement.classList.contains("dark");
+      const info = PALETTE_INFO[pal] || PALETTE_INFO.neon;
 
       const meta = document.getElementById("metaThemeColor");
       if (meta) {
-        const hex = pal === "astral"
-          ? "#031927"
-          : (pal === "stardew" ? (isDark ? "#1F1C25" : "#0579E6") : "#0A0A12");
-        meta.setAttribute("content", hex);
+        meta.setAttribute("content", isDark ? info.darkHex : info.lightHex);
       }
 
       const authBadge = document.getElementById("authPaletteBadge");
@@ -1793,24 +2730,27 @@
           authBadge.textContent = isDark
             ? "✦ Stardew Valley (Noche) · Multidispositivo"
             : "☀ Stardew Valley (Día) · Multidispositivo";
-        } else if (pal === "astral") {
-          authBadge.textContent = "✦ Astral Ink & Ember · Multidispositivo";
         } else {
-          authBadge.textContent = "✦ Neon Afterparty · Multidispositivo";
+          authBadge.textContent = `${info.badge} · ${isDark ? "Noche" : "Día"}`;
         }
       }
 
       const menuLabel = document.getElementById("menuCurrentThemeLabel");
       if (menuLabel) {
-        menuLabel.textContent = pal === "stardew"
-          ? (isDark ? "Stardew ☾" : "Stardew ☀")
-          : (pal === "astral" ? "Astral" : "Neon");
+        menuLabel.textContent = `${info.short} ${isDark ? "☾" : "☀"}`;
       }
 
       const themes = [
-        { key: "neon", check: "checkThemeNeon", btn: "btnThemeNeon" },
-        { key: "astral", check: "checkThemeAstral", btn: "btnThemeAstral" },
-        { key: "stardew", check: "checkThemeStardew", btn: "btnThemeStardew" }
+        { key: "neon",      check: "checkThemeNeon",      btn: "btnThemeNeon" },
+        { key: "astral",    check: "checkThemeAstral",    btn: "btnThemeAstral" },
+        { key: "stardew",   check: "checkThemeStardew",   btn: "btnThemeStardew" },
+        { key: "twilight",  check: "checkThemeTwilight",  btn: "btnThemeTwilight" },
+        { key: "moonlight", check: "checkThemeMoonlight", btn: "btnThemeMoonlight" },
+        { key: "blush",     check: "checkThemeBlush",     btn: "btnThemeBlush" },
+        { key: "dusk",      check: "checkThemeDusk",      btn: "btnThemeDusk" },
+        { key: "vampire",   check: "checkThemeVampire",   btn: "btnThemeVampire" },
+        { key: "apricot",   check: "checkThemeApricot",   btn: "btnThemeApricot" },
+        { key: "petal",     check: "checkThemePetal",     btn: "btnThemePetal" }
       ];
 
       themes.forEach(({ key, check, btn }) => {
@@ -1826,8 +2766,7 @@
     }
 
     async function setAppPalette(paletteName, persistRemote = true) {
-      const valid = ["neon", "astral", "stardew"];
-      const target = valid.includes(paletteName) ? paletteName : "neon";
+      const target = ALL_PALETTE_KEYS.includes(paletteName) ? paletteName : "neon";
       document.documentElement.dataset.palette = target;
       localStorage.setItem("gp_palette", target);
       syncPaletteUiState();
@@ -1854,9 +2793,8 @@
     }
 
     function cycleAppPalette() {
-      const order = ["neon", "astral", "stardew"];
-      const idx = order.indexOf(getActivePalette());
-      const next = order[(idx + 1) % order.length];
+      const idx = ALL_PALETTE_KEYS.indexOf(getActivePalette());
+      const next = ALL_PALETTE_KEYS[(idx + 1) % ALL_PALETTE_KEYS.length];
       setAppPalette(next, true);
     }
 
@@ -2106,7 +3044,7 @@
           saveSessionLocally({ ...currentSession, activeProfileId: chosen.id });
         }
 
-        if (chosen.preferredPalette && ["neon", "astral", "stardew"].includes(chosen.preferredPalette)) {
+        if (chosen.preferredPalette && ALL_PALETTE_KEYS.includes(chosen.preferredPalette)) {
           if (chosen.preferredPalette !== getActivePalette()) {
             setAppPalette(chosen.preferredPalette, false);
           }
@@ -2802,10 +3740,8 @@
       });
 
       const isDark = document.documentElement.classList.contains("dark");
-      const activePal = getActivePalette();
-      const trackColor = isDark
-        ? (activePal === "astral" ? "#0d3147" : (activePal === "stardew" ? "#243056" : "#1c1833"))
-        : (activePal === "astral" ? "#C8E0F4" : (activePal === "stardew" ? "#E8D3A2" : "#e6dfff"));
+      const pInfo = PALETTE_INFO[getActivePalette()] || PALETTE_INFO.neon;
+      const trackColor = isDark ? pInfo.trackDark : pInfo.trackLight;
       let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
 
       if (totalPersonGasto > 0) {
@@ -3645,10 +4581,10 @@
       const allMovementsUnfiltered = [...activeMovements];
       const fin = computeMemberFinancials(activeProfile, allMovementsUnfiltered);
 
-      const palPdf = getActivePalette();
-      const pdfPrimaryRgb = palPdf === "astral" ? [3, 25, 39] : (palPdf === "stardew" ? [91, 52, 23] : [10, 10, 18]);
-      const pdfAccentRgb = palPdf === "astral" ? [80, 138, 168] : (palPdf === "stardew" ? [75, 163, 34] : [138, 43, 255]);
-      const pdfSubRgb = palPdf === "astral" ? [200, 224, 244] : (palPdf === "stardew" ? [255, 218, 102] : [0, 245, 255]);
+      const pPdfInfo = PALETTE_INFO[getActivePalette()] || PALETTE_INFO.neon;
+      const pdfPrimaryRgb = pPdfInfo.pdfPri;
+      const pdfAccentRgb = pPdfInfo.pdfAcc;
+      const pdfSubRgb = pPdfInfo.pdfSub;
 
       pdf.setFillColor(...pdfPrimaryRgb);
       pdf.rect(0, 0, 210, 34, "F");
@@ -3875,6 +4811,34 @@
         stardew: {
           stars: ["#FFF6D6", "#FFEAA3", "#CFA6FF", "#9DD1F1", "#FFFFFF"],
           shooting: "#FFEAA3"
+        },
+        twilight: {
+          stars: ["#FFB07C", "#D17C9A", "#B9B2D0", "#7B8DB3", "#FFFFFF"],
+          shooting: "#FFB07C"
+        },
+        moonlight: {
+          stars: ["#B8D8E6", "#CBB7E6", "#F4A7C4", "#FCD7A1", "#F6F2E8"],
+          shooting: "#B8D8E6"
+        },
+        blush: {
+          stars: ["#FFDBDA", "#DB7F8E", "#D5C5C8", "#9DA3A4", "#FFFFFF"],
+          shooting: "#FFDBDA"
+        },
+        dusk: {
+          stars: ["#FFA08A", "#FF7A6A", "#B04A5A", "#69ACC2", "#FFFFFF"],
+          shooting: "#FFA08A"
+        },
+        vampire: {
+          stars: ["#DFBBCA", "#A30E2B", "#774972", "#7C5D72", "#FFFFFF"],
+          shooting: "#DFBBCA"
+        },
+        apricot: {
+          stars: ["#F2F5E2", "#E3DEA4", "#D4954D", "#B38CAE", "#FFFFFF"],
+          shooting: "#E3DEA4"
+        },
+        petal: {
+          stars: ["#FFF3F2", "#FFCAE4", "#F10291", "#DA8EB8", "#FFFFFF"],
+          shooting: "#FFCAE4"
         }
       };
 
