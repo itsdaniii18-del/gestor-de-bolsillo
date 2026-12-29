@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta id="metaThemeColor" name="theme-color" content="#0A0A12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,18 +15,93 @@
 
   <script>
     (function() {
-      const saved = localStorage.getItem("gp_theme");
-      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        document.documentElement.classList.add("dark");
-      } else {
+      const savedMode = localStorage.getItem("gp_theme_mode");
+      if (savedMode === "light") {
         document.documentElement.classList.remove("dark");
+      } else {
+        document.documentElement.classList.add("dark");
       }
+      const savedPalette = localStorage.getItem("gp_palette") || "neon";
+      document.documentElement.dataset.palette = (savedPalette === "astral") ? "astral" : "neon";
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", savedPalette === "astral" ? "#031927" : "#0A0A12");
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: "class"
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              50: "rgb(var(--c-slate-50) / <alpha-value>)",
+              100: "rgb(var(--c-slate-100) / <alpha-value>)",
+              200: "rgb(var(--c-slate-200) / <alpha-value>)",
+              300: "rgb(var(--c-slate-300) / <alpha-value>)",
+              400: "rgb(var(--c-slate-400) / <alpha-value>)",
+              500: "rgb(var(--c-slate-500) / <alpha-value>)",
+              600: "rgb(var(--c-slate-600) / <alpha-value>)",
+              700: "rgb(var(--c-slate-700) / <alpha-value>)",
+              800: "rgb(var(--c-slate-800) / <alpha-value>)",
+              900: "rgb(var(--c-slate-900) / <alpha-value>)",
+              950: "rgb(var(--c-slate-950) / <alpha-value>)"
+            },
+            emerald: {
+              50: "rgb(var(--c-emerald-50) / <alpha-value>)",
+              100: "rgb(var(--c-emerald-100) / <alpha-value>)",
+              200: "rgb(var(--c-emerald-200) / <alpha-value>)",
+              300: "rgb(var(--c-emerald-300) / <alpha-value>)",
+              400: "rgb(var(--c-emerald-400) / <alpha-value>)",
+              500: "rgb(var(--c-emerald-500) / <alpha-value>)",
+              600: "rgb(var(--c-emerald-600) / <alpha-value>)",
+              700: "rgb(var(--c-emerald-700) / <alpha-value>)",
+              800: "rgb(var(--c-emerald-800) / <alpha-value>)",
+              900: "rgb(var(--c-emerald-900) / <alpha-value>)",
+              950: "rgb(var(--c-emerald-950) / <alpha-value>)"
+            },
+            rose: {
+              50: "rgb(var(--c-rose-50) / <alpha-value>)",
+              100: "rgb(var(--c-rose-100) / <alpha-value>)",
+              200: "rgb(var(--c-rose-200) / <alpha-value>)",
+              300: "rgb(var(--c-rose-300) / <alpha-value>)",
+              400: "rgb(var(--c-rose-400) / <alpha-value>)",
+              500: "rgb(var(--c-rose-500) / <alpha-value>)",
+              600: "rgb(var(--c-rose-600) / <alpha-value>)",
+              700: "rgb(var(--c-rose-700) / <alpha-value>)",
+              800: "rgb(var(--c-rose-800) / <alpha-value>)",
+              900: "rgb(var(--c-rose-900) / <alpha-value>)",
+              950: "rgb(var(--c-rose-950) / <alpha-value>)"
+            },
+            indigo: {
+              50: "rgb(var(--c-indigo-50) / <alpha-value>)",
+              100: "rgb(var(--c-indigo-100) / <alpha-value>)",
+              200: "rgb(var(--c-indigo-200) / <alpha-value>)",
+              300: "rgb(var(--c-indigo-300) / <alpha-value>)",
+              400: "rgb(var(--c-indigo-400) / <alpha-value>)",
+              500: "rgb(var(--c-indigo-500) / <alpha-value>)",
+              600: "rgb(var(--c-indigo-600) / <alpha-value>)",
+              700: "rgb(var(--c-indigo-700) / <alpha-value>)",
+              800: "rgb(var(--c-indigo-800) / <alpha-value>)",
+              900: "rgb(var(--c-indigo-900) / <alpha-value>)",
+              950: "rgb(var(--c-indigo-950) / <alpha-value>)"
+            },
+            amber: {
+              50: "rgb(var(--c-amber-50) / <alpha-value>)",
+              100: "rgb(var(--c-amber-100) / <alpha-value>)",
+              200: "rgb(var(--c-amber-200) / <alpha-value>)",
+              300: "rgb(var(--c-amber-300) / <alpha-value>)",
+              400: "rgb(var(--c-amber-400) / <alpha-value>)",
+              500: "rgb(var(--c-amber-500) / <alpha-value>)",
+              600: "rgb(var(--c-amber-600) / <alpha-value>)",
+              700: "rgb(var(--c-amber-700) / <alpha-value>)",
+              800: "rgb(var(--c-amber-800) / <alpha-value>)",
+              900: "rgb(var(--c-amber-900) / <alpha-value>)",
+              950: "rgb(var(--c-amber-950) / <alpha-value>)"
+            }
+          }
+        }
+      }
     };
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -34,13 +109,249 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
-    .dropzone-active {
-      border-color: #10b981 !important;
-      background-color: rgba(16, 185, 129, 0.08) !important;
+    :root, html[data-palette="neon"] {
+      --c-slate-50: 247 245 255;
+      --c-slate-100: 239 234 255;
+      --c-slate-200: 220 210 255;
+      --c-slate-300: 189 176 235;
+      --c-slate-400: 148 136 190;
+      --c-slate-500: 110 99 150;
+      --c-slate-600: 76 67 112;
+      --c-slate-700: 43 37 71;
+      --c-slate-800: 25 22 43;
+      --c-slate-900: 17 15 31;
+      --c-slate-950: 10 10 18;
+      --c-emerald-50: 245 255 224;
+      --c-emerald-100: 230 255 184;
+      --c-emerald-200: 210 255 122;
+      --c-emerald-300: 180 255 0;
+      --c-emerald-400: 180 255 0;
+      --c-emerald-500: 155 230 0;
+      --c-emerald-600: 0 200 212;
+      --c-emerald-700: 0 157 168;
+      --c-emerald-800: 0 102 110;
+      --c-emerald-900: 3 64 71;
+      --c-emerald-950: 4 36 41;
+      --c-rose-50: 255 232 250;
+      --c-rose-100: 255 209 245;
+      --c-rose-200: 255 179 238;
+      --c-rose-300: 255 110 224;
+      --c-rose-400: 255 46 209;
+      --c-rose-500: 255 46 209;
+      --c-rose-600: 224 22 180;
+      --c-rose-700: 168 15 135;
+      --c-rose-800: 110 10 88;
+      --c-rose-900: 74 6 59;
+      --c-rose-950: 45 4 36;
+      --c-indigo-50: 243 234 255;
+      --c-indigo-100: 227 209 255;
+      --c-indigo-200: 199 166 255;
+      --c-indigo-300: 171 122 255;
+      --c-indigo-400: 155 77 255;
+      --c-indigo-500: 138 43 255;
+      --c-indigo-600: 138 43 255;
+      --c-indigo-700: 111 26 217;
+      --c-indigo-800: 76 17 153;
+      --c-indigo-900: 52 11 107;
+      --c-indigo-950: 30 6 64;
+      --c-amber-50: 230 254 255;
+      --c-amber-100: 194 252 255;
+      --c-amber-200: 153 250 255;
+      --c-amber-300: 0 245 255;
+      --c-amber-400: 0 245 255;
+      --c-amber-500: 0 208 217;
+      --c-amber-600: 0 156 163;
+      --c-amber-700: 0 110 115;
+      --c-amber-800: 0 71 74;
+      --c-amber-900: 0 51 54;
+      --c-amber-950: 0 35 38;
+    }
+    html[data-palette="astral"] {
+      --c-slate-50: 238 246 252;
+      --c-slate-100: 200 224 244;
+      --c-slate-200: 179 213 239;
+      --c-slate-300: 157 209 241;
+      --c-slate-400: 120 172 200;
+      --c-slate-500: 80 138 168;
+      --c-slate-600: 57 105 131;
+      --c-slate-700: 23 60 82;
+      --c-slate-800: 11 41 60;
+      --c-slate-900: 6 32 48;
+      --c-slate-950: 3 25 39;
+      --c-emerald-50: 231 244 251;
+      --c-emerald-100: 200 224 244;
+      --c-emerald-200: 157 209 241;
+      --c-emerald-300: 157 209 241;
+      --c-emerald-400: 157 209 241;
+      --c-emerald-500: 80 138 168;
+      --c-emerald-600: 80 138 168;
+      --c-emerald-700: 59 110 138;
+      --c-emerald-800: 37 75 97;
+      --c-emerald-900: 19 53 72;
+      --c-emerald-950: 7 35 52;
+      --c-rose-50: 253 235 233;
+      --c-rose-100: 250 212 207;
+      --c-rose-200: 247 189 182;
+      --c-rose-300: 240 123 110;
+      --c-rose-400: 224 72 54;
+      --c-rose-500: 186 18 0;
+      --c-rose-600: 186 18 0;
+      --c-rose-700: 145 14 0;
+      --c-rose-800: 110 11 0;
+      --c-rose-900: 77 7 0;
+      --c-rose-950: 54 5 0;
+      --c-indigo-50: 232 243 250;
+      --c-indigo-100: 200 224 244;
+      --c-indigo-200: 157 209 241;
+      --c-indigo-300: 157 209 241;
+      --c-indigo-400: 115 173 208;
+      --c-indigo-500: 80 138 168;
+      --c-indigo-600: 80 138 168;
+      --c-indigo-700: 57 105 131;
+      --c-indigo-800: 29 68 89;
+      --c-indigo-900: 17 47 64;
+      --c-indigo-950: 7 33 49;
+      --c-amber-50: 238 247 253;
+      --c-amber-100: 220 238 250;
+      --c-amber-200: 200 224 244;
+      --c-amber-300: 200 224 244;
+      --c-amber-400: 157 209 241;
+      --c-amber-500: 80 138 168;
+      --c-amber-600: 63 115 143;
+      --c-amber-700: 44 84 107;
+      --c-amber-800: 26 55 71;
+      --c-amber-900: 16 40 54;
+      --c-amber-950: 8 31 45;
+    }
+
+    #cosmicStarCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body > div {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* === ESTILOS TEMA 1: NEON AFTERPARTY === */
+    html[data-palette="neon"] .dropzone-active {
+      border-color: #00F5FF !important;
+      background-color: rgba(0, 245, 255, 0.10) !important;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.22);
+    }
+    html.dark[data-palette="neon"] body {
+      background:
+        radial-gradient(circle at 14% 16%, rgba(138, 43, 255, 0.20), transparent 38%),
+        radial-gradient(circle at 86% 12%, rgba(255, 46, 209, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(0, 245, 255, 0.13), transparent 44%),
+        #0A0A12 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="neon"] body {
+      background:
+        radial-gradient(circle at 14% 14%, rgba(138, 43, 255, 0.10), transparent 38%),
+        radial-gradient(circle at 86% 12%, rgba(0, 245, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 55% 90%, rgba(255, 46, 209, 0.08), transparent 42%),
+        #f7f5ff !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="neon"] header {
+      background: rgba(10, 10, 18, 0.86) !important;
+      border-bottom: 1px solid rgba(138, 43, 255, 0.38) !important;
+      box-shadow: 0 4px 26px rgba(138, 43, 255, 0.18) !important;
+    }
+    html.dark[data-palette="neon"] section, html.dark[data-palette="neon"] #authScreen > div {
+      box-shadow: 0 0 24px rgba(138, 43, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    html[data-palette="neon"] #balanceHeroCard {
+      background: linear-gradient(135deg, #130d29 0%, #0A0A12 58%, #1f0b2e 100%) !important;
+      border: 1px solid rgba(0, 245, 255, 0.42) !important;
+      box-shadow: 0 0 26px rgba(0, 245, 255, 0.16), inset 0 0 18px rgba(138, 43, 255, 0.18) !important;
+    }
+    html[data-palette="neon"] #btnSaveMovement,
+    html[data-palette="neon"] #btnLoginSubmit,
+    html[data-palette="neon"] #btnRegisterSubmit,
+    html[data-palette="neon"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #8A2BFF 0%, #FF2ED1 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 18px rgba(255, 46, 209, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    html[data-palette="neon"] #btnSaveMovement:hover,
+    html[data-palette="neon"] #btnLoginSubmit:hover,
+    html[data-palette="neon"] #btnRegisterSubmit:hover,
+    html[data-palette="neon"] #btnRecoverSubmit:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.45);
+    }
+
+    /* === ESTILOS TEMA 2: ASTRAL INK & EMBER === */
+    html[data-palette="astral"] .dropzone-active {
+      border-color: #9DD1F1 !important;
+      background-color: rgba(157, 209, 241, 0.12) !important;
+      box-shadow: 0 0 20px rgba(157, 209, 241, 0.22);
+    }
+    html.dark[data-palette="astral"] body {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(80, 138, 168, 0.26), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(186, 18, 0, 0.18), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(157, 209, 241, 0.12), transparent 45%),
+        #031927 !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.dark)[data-palette="astral"] body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(157, 209, 241, 0.45), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(186, 18, 0, 0.08), transparent 34%),
+        #eef6fc !important;
+      background-attachment: fixed !important;
+    }
+    html.dark[data-palette="astral"] header {
+      background: rgba(3, 25, 39, 0.88) !important;
+      border-bottom: 1px solid rgba(80, 138, 168, 0.42) !important;
+      box-shadow: 0 4px 26px rgba(3, 25, 39, 0.55) !important;
+    }
+    html.dark[data-palette="astral"] section, html.dark[data-palette="astral"] #authScreen > div {
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(200, 224, 244, 0.08);
+    }
+    html[data-palette="astral"] #balanceHeroCard {
+      background: linear-gradient(135deg, #072a40 0%, #031927 58%, #2b0d0e 100%) !important;
+      border: 1px solid rgba(157, 209, 241, 0.42) !important;
+      box-shadow: 0 0 24px rgba(80, 138, 168, 0.22), inset 0 0 16px rgba(157, 209, 241, 0.10) !important;
+    }
+    html[data-palette="astral"] #btnSaveMovement,
+    html[data-palette="astral"] #btnLoginSubmit,
+    html[data-palette="astral"] #btnRegisterSubmit,
+    html[data-palette="astral"] #btnRecoverSubmit {
+      background: linear-gradient(90deg, #508AA8 0%, #2f6987 55%, #BA1200 135%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 18px rgba(80, 138, 168, 0.35);
+      border: 1px solid rgba(200, 224, 244, 0.25);
+    }
+    html[data-palette="astral"] #btnSaveMovement:hover,
+    html[data-palette="astral"] #btnLoginSubmit:hover,
+    html[data-palette="astral"] #btnRegisterSubmit:hover,
+    html[data-palette="astral"] #btnRecoverSubmit:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 22px rgba(157, 209, 241, 0.45);
+    }
+
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.38; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .star-badge-glow {
+      animation: twinkleStar 3.3s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+  <!-- Fondo estrellado animado adaptable al tema -->
+  <canvas id="cosmicStarCanvas" aria-hidden="true"></canvas>
 
   <!-- ===================================================================== -->
   <!-- 1. PANTALLA DE AVISO SI FALTA PEGAR LA CONFIGURACIÓN DE FIREBASE      -->
@@ -75,14 +386,20 @@
     <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 space-y-5">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-full mb-2">Multidispositivo</span>
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white">Gestor de Bolsillo</h1>
+          <span id="authPaletteBadge" class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-full mb-2">✦ Neon Afterparty · Multidispositivo</span>
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><span>Gestor de Bolsillo</span><span class="text-emerald-400 star-badge-glow"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg></span></h1>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Entra con tus credenciales en el móvil y en el ordenador a la vez. Solo verás tus propias cuentas.</p>
         </div>
-        <button type="button" onclick="toggleDarkMode()" title="Cambiar tema"
-          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">
-          <span class="theme-icon-slot"></span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="cycleAppPalette()" title="Cambiar paleta de colores"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg>
+          </button>
+          <button type="button" onclick="toggleDarkMode()" title="Alternar modo claro / oscuro"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span class="theme-icon-slot"></span>
+          </button>
+        </div>
       </div>
 
       <!-- Pestañas Iniciar sesión / Crear cuenta -->
@@ -283,6 +600,7 @@
 
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-emerald-400 star-badge-glow shrink-0"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg></span>
               <h1 class="font-bold text-sm sm:text-[15px] leading-tight text-white truncate max-w-[170px] sm:max-w-none" id="activeUserName">Usuario</h1>
 
               <!-- Pastilla clicable "Principal ▾" para cambiar o crear cuenta al vuelo -->
@@ -350,7 +668,7 @@
               <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
 
-            <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl py-1.5 z-40 text-xs">
+            <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl py-1.5 z-40 text-xs">
               <div class="px-3.5 py-2 border-b border-slate-800">
                 <p id="dropdownUserName" class="font-bold text-white truncate">Usuario</p>
                 <p id="dropdownAccountSub" class="text-[11px] text-slate-400 truncate mt-0.5">Cuenta Principal</p>
@@ -377,6 +695,51 @@
                   <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                   <span class="font-medium">Código de recuperación</span>
                 </button>
+
+                <!-- Apartado desplegable Tema dentro de Cuenta -->
+                <div class="pt-0.5">
+                  <button type="button" onclick="toggleThemeSubmenu(event)"
+                    class="w-full text-left px-2.5 py-2 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center justify-between gap-2 transition">
+                    <span class="flex items-center gap-2.5">
+                      <svg class="w-4 h-4 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg>
+                      <span class="font-medium">Tema</span>
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                      <span id="menuCurrentThemeLabel" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-emerald-300 font-semibold">Neon</span>
+                      <svg id="themeSubmenuChevron" class="w-3 h-3 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                  </button>
+
+                  <div id="themeSubmenuPanel" class="hidden mt-1 mx-1 p-1.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1">
+                    <button type="button" id="btnThemeNeon" onclick="setAppPalette('neon')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#FF2ED1"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#00F5FF"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#8A2BFF"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#B4FF00"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Neon Afterparty</span>
+                      </span>
+                      <span id="checkThemeNeon" class="text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+
+                    <button type="button" id="btnThemeAstral" onclick="setAppPalette('astral')"
+                      class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition hover:bg-slate-800/80">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="flex -space-x-1 shrink-0">
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#031927"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#BA1200"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#508AA8"></span>
+                          <span class="w-3 h-3 rounded-full border border-slate-950" style="background:#9DD1F1"></span>
+                        </span>
+                        <span class="font-semibold text-white truncate">Astral Ink &amp; Ember</span>
+                      </span>
+                      <span id="checkThemeAstral" class="hidden text-emerald-400 font-bold text-xs">✓</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div class="border-t border-slate-800 pt-1 mt-0.5 px-1.5">
@@ -459,7 +822,7 @@
         </div>
 
         <!-- Saldo Disponible Conjunto + Individual -->
-        <div class="bg-slate-900 dark:bg-slate-800/90 text-white p-4 rounded-2xl border border-slate-800 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div id="balanceHeroCard" class="bg-slate-900 dark:bg-slate-800/90 text-white p-4 rounded-2xl border border-slate-800 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span id="statDisponibleLabel" class="text-xs font-medium text-slate-400">Saldo Disponible</span>
             <span id="statPctBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">100%</span>
@@ -1083,91 +1446,76 @@
       return CATS_GASTO.includes(cat) ? cat : "Otros gastos";
     }
 
-    const CATEGORY_META = {
-      "Ocio y entretenimiento": {
-        color: "#8b5cf6",
-        bgLight: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+    const CATEGORY_SVGS = {
+      "Ocio y entretenimiento": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      "Comida": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
+      "Ropa": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>',
+      "Turismo": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      "Agua": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.5a6.5 6.5 0 0013 0c0-4.4-6.5-11.5-6.5-11.5z"/></svg>',
+      "Luz": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
+      "Coche": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14M5 11v6a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-6M7.5 14.5h.01M16.5 14.5h.01"/></svg>',
+      "Seguro": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>',
+      "Suscripciones": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+      "Hipoteca": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
+      "Alquiler": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>',
+      "Otros gastos": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>',
+      "Beneficio": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      "Dinero recibido": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
+      "Reembolso": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+      "Otros ingresos": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>'
+    };
+
+    const CATEGORY_PALETTES = {
+      neon: {
+        "Ocio y entretenimiento": { color: "#FF2ED1", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#B4FF00", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#E639F6", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#00F5FF", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#00C8FF", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Luz": { color: "#D4FF33", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Coche": { color: "#FF2E88", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#00FFD1", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Suscripciones": { color: "#8A2BFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#6D28FF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Alquiler": { color: "#B95EFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros gastos": { color: "#5B5285", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#B4FF00", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#00F5FF", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#8A2BFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#FF2ED1", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
-      "Comida": {
-        color: "#f59e0b",
-        bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
-      },
-      "Ropa": {
-        color: "#ec4899",
-        bgLight: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>'
-      },
-      "Turismo": {
-        color: "#3b82f6",
-        bgLight: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
-      },
-      "Agua": {
-        color: "#0ea5e9",
-        bgLight: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.5a6.5 6.5 0 0013 0c0-4.4-6.5-11.5-6.5-11.5z"/></svg>'
-      },
-      "Luz": {
-        color: "#eab308",
-        bgLight: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-500/15 dark:text-yellow-300 dark:border-yellow-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
-      },
-      "Coche": {
-        color: "#ef4444",
-        bgLight: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14M5 11v6a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-6M7.5 14.5h.01M16.5 14.5h.01"/></svg>'
-      },
-      "Seguro": {
-        color: "#14b8a6",
-        bgLight: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>'
-      },
-      "Suscripciones": {
-        color: "#a855f7",
-        bgLight: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
-      },
-      "Hipoteca": {
-        color: "#6366f1",
-        bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>'
-      },
-      "Alquiler": {
-        color: "#f97316",
-        bgLight: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>'
-      },
-      "Otros gastos": {
-        color: "#64748b",
-        bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
-      },
-      "Beneficio": {
-        color: "#10b981",
-        bgLight: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
-      },
-      "Dinero recibido": {
-        color: "#14b8a6",
-        bgLight: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
-      },
-      "Reembolso": {
-        color: "#0ea5e9",
-        bgLight: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
-      },
-      "Otros ingresos": {
-        color: "#84cc16",
-        bgLight: "bg-lime-50 text-lime-700 border-lime-200 dark:bg-lime-500/15 dark:text-lime-300 dark:border-lime-500/30",
-        svg: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>'
+      astral: {
+        "Ocio y entretenimiento": { color: "#BA1200", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Comida": { color: "#D9381E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Ropa": { color: "#9DD1F1", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Turismo": { color: "#508AA8", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Agua": { color: "#74B9E3", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#C8E0F4", iconText: "#031927", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#9E1102", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#3D7391", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#6CA6C4", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#27556E", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E05A47", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Otros gastos": { color: "#456B80", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#9DD1F1", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#C8E0F4", iconText: "#031927", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#508AA8", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#74B9E3", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
       }
     };
-    // Alias para movimientos antiguos con Ocio o Entretenimiento
-    CATEGORY_META["Ocio"] = CATEGORY_META["Ocio y entretenimiento"];
-    CATEGORY_META["Entretenimiento"] = CATEGORY_META["Ocio y entretenimiento"];
+
+    function getActivePalette() {
+      return document.documentElement.dataset.palette === "astral" ? "astral" : "neon";
+    }
+
+    function getCategoryMeta(cat, isIngresoFallback = false) {
+      const normalized = (cat === "Ocio" || cat === "Entretenimiento") ? "Ocio y entretenimiento" : cat;
+      const pal = CATEGORY_PALETTES[getActivePalette()] || CATEGORY_PALETTES.neon;
+      const fallbackKey = isIngresoFallback ? "Beneficio" : "Otros gastos";
+      const entry = pal[normalized] || pal[fallbackKey];
+      const svg = CATEGORY_SVGS[normalized] || CATEGORY_SVGS[fallbackKey];
+      return { ...entry, svg };
+    }
 
     const MONTH_NAMES_ES = [
       "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -1187,11 +1535,90 @@
       const root = document.documentElement;
       const nowDark = !root.classList.contains("dark");
       root.classList.toggle("dark", nowDark);
-      localStorage.setItem("gp_theme", nowDark ? "dark" : "light");
+      localStorage.setItem("gp_theme_mode", nowDark ? "dark" : "light");
       renderThemeIcons();
       renderCategoryChart();
     }
+
+    function syncPaletteUiState() {
+      const pal = getActivePalette();
+      const isAstral = pal === "astral";
+
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", isAstral ? "#031927" : "#0A0A12");
+
+      const authBadge = document.getElementById("authPaletteBadge");
+      if (authBadge) {
+        authBadge.textContent = isAstral
+          ? "✦ Astral Ink & Ember · Multidispositivo"
+          : "✦ Neon Afterparty · Multidispositivo";
+      }
+
+      const menuLabel = document.getElementById("menuCurrentThemeLabel");
+      if (menuLabel) {
+        menuLabel.textContent = isAstral ? "Astral" : "Neon";
+      }
+
+      const checkNeon = document.getElementById("checkThemeNeon");
+      const checkAstral = document.getElementById("checkThemeAstral");
+      const btnNeon = document.getElementById("btnThemeNeon");
+      const btnAstral = document.getElementById("btnThemeAstral");
+
+      if (checkNeon) checkNeon.classList.toggle("hidden", isAstral);
+      if (checkAstral) checkAstral.classList.toggle("hidden", !isAstral);
+      if (btnNeon) {
+        btnNeon.className = "w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition " +
+          (!isAstral ? "bg-slate-800/90 ring-1 ring-emerald-400/50" : "hover:bg-slate-800/60 opacity-80 hover:opacity-100");
+      }
+      if (btnAstral) {
+        btnAstral.className = "w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition " +
+          (isAstral ? "bg-slate-800/90 ring-1 ring-emerald-400/50" : "hover:bg-slate-800/60 opacity-80 hover:opacity-100");
+      }
+    }
+
+    async function setAppPalette(paletteName, persistRemote = true) {
+      const target = paletteName === "astral" ? "astral" : "neon";
+      document.documentElement.dataset.palette = target;
+      localStorage.setItem("gp_palette", target);
+      syncPaletteUiState();
+
+      if (typeof window.refreshStarfieldPalette === "function") {
+        window.refreshStarfieldPalette();
+      }
+      if (activeProfile) {
+        renderCategoryChart();
+        renderMovements();
+      }
+
+      if (persistRemote && db && currentSession && myAccounts.length > 0) {
+        try {
+          for (const acc of myAccounts) {
+            if (acc.preferredPalette !== target) {
+              await updateDoc(doc(db, "profiles", acc.id), { preferredPalette: target });
+            }
+          }
+        } catch (err) {
+          console.warn("No se pudo sincronizar el tema en remoto:", err);
+        }
+      }
+    }
+
+    function cycleAppPalette() {
+      const next = getActivePalette() === "neon" ? "astral" : "neon";
+      setAppPalette(next, true);
+    }
+
+    function toggleThemeSubmenu(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById("themeSubmenuPanel");
+      const chev = document.getElementById("themeSubmenuChevron");
+      if (!panel) return;
+      const nowHidden = panel.classList.toggle("hidden");
+      if (chev) chev.style.transform = nowHidden ? "rotate(0deg)" : "rotate(180deg)";
+    }
+
     renderThemeIcons();
+    syncPaletteUiState();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
@@ -1427,6 +1854,12 @@
           saveSessionLocally({ ...currentSession, activeProfileId: chosen.id });
         }
 
+        if (chosen.preferredPalette && (chosen.preferredPalette === "neon" || chosen.preferredPalette === "astral")) {
+          if (chosen.preferredPalette !== getActivePalette()) {
+            setAppPalette(chosen.preferredPalette, false);
+          }
+        }
+
         // Mostrar banner si el usuario aún no generó su código de recuperación único
         const hasRecCode = myAccounts.some((acc) => Boolean(acc.recoveryHash));
         document.getElementById("missingRecoveryBanner").classList.toggle("hidden", hasRecCode);
@@ -1503,8 +1936,12 @@
     function closeHeaderDropdowns() {
       const m1 = document.getElementById("accountPillMenu");
       const m2 = document.getElementById("profileDropdownMenu");
+      const tp = document.getElementById("themeSubmenuPanel");
+      const tc = document.getElementById("themeSubmenuChevron");
       if (m1) m1.classList.add("hidden");
       if (m2) m2.classList.add("hidden");
+      if (tp) tp.classList.add("hidden");
+      if (tc) tc.style.transform = "rotate(0deg)";
     }
 
     function toggleAccountPillDropdown(e) {
@@ -2113,7 +2550,8 @@
       });
 
       const isDark = document.documentElement.classList.contains("dark");
-      const trackColor = isDark ? "#1e293b" : "#f1f5f9";
+      const isAstral = getActivePalette() === "astral";
+      const trackColor = isDark ? (isAstral ? "#0d3147" : "#1c1833") : (isAstral ? "#C8E0F4" : "#e6dfff");
       let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
 
       if (totalPersonGasto > 0) {
@@ -2122,7 +2560,7 @@
           const val = totalsByCat[cat];
           if (val <= 0) return;
           const pct = (val / totalPersonGasto) * 100;
-          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+          const meta = getCategoryMeta(cat, false);
           circlesHtml += `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-cumulativePct}"></circle>`;
           cumulativePct += pct;
         });
@@ -2145,12 +2583,12 @@
         cardsHtml = targetCats.map((cat) => {
           const val = totalsByCat[cat];
           const pct = totalPersonGasto > 0 ? Math.round((val / totalPersonGasto) * 100) : 0;
-          const meta = CATEGORY_META[cat] || CATEGORY_META["Otros gastos"];
+          const meta = getCategoryMeta(cat, false);
           return `
             <div class="p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-white" style="background-color: ${meta.color}">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background-color: ${meta.color}; color: ${meta.iconText || '#ffffff'}; box-shadow: 0 0 10px ${meta.color}55">
                     ${meta.svg}
                   </span>
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(cat)}">${escapeHtml(cat)}</span>
@@ -2556,7 +2994,7 @@
         const displayCat = !isIngreso && (m.categoria === "Ocio" || m.categoria === "Entretenimiento")
           ? "Ocio y entretenimiento"
           : m.categoria;
-        const meta = CATEGORY_META[displayCat] || (isIngreso ? CATEGORY_META["Beneficio"] : CATEGORY_META["Otros gastos"]);
+        const meta = getCategoryMeta(displayCat, isIngreso);
         const hasConcept = m.concepto && m.concepto.trim().length > 0;
         const conceptHtml = hasConcept
           ? `<p class="text-sm font-medium text-slate-800 dark:text-slate-100 break-words">${escapeHtml(m.concepto)}</p>`
@@ -2578,7 +3016,7 @@
         return `
           <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60 transition flex items-start justify-between gap-3">
             <div class="flex items-start gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 mt-0.5 shadow-xs" style="background-color: ${meta.color}">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${meta.color}; color: ${meta.iconText || '#ffffff'}; box-shadow: 0 0 12px ${meta.color}4d">
                 ${meta.svg}
               </div>
               <div class="space-y-1 min-w-0">
@@ -2953,7 +3391,12 @@
       const allMovementsUnfiltered = [...activeMovements];
       const fin = computeMemberFinancials(activeProfile, allMovementsUnfiltered);
 
-      pdf.setFillColor(15, 23, 42);
+      const isAstralPdf = getActivePalette() === "astral";
+      const pdfPrimaryRgb = isAstralPdf ? [3, 25, 39] : [10, 10, 18];
+      const pdfAccentRgb = isAstralPdf ? [80, 138, 168] : [138, 43, 255];
+      const pdfSubRgb = isAstralPdf ? [200, 224, 244] : [0, 245, 255];
+
+      pdf.setFillColor(...pdfPrimaryRgb);
       pdf.rect(0, 0, 210, 34, "F");
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(15);
@@ -2966,7 +3409,7 @@
         : `Titular: ${ownerName} (${accLabel})`;
       pdf.text(`${titularHeader}   |   Generado: ${new Date().toLocaleDateString("es-ES")}`, 14, 23);
       pdf.setFontSize(8.5);
-      pdf.setTextColor(167, 243, 208);
+      pdf.setTextColor(...pdfSubRgb);
       pdf.text(`Incluye todos los movimientos registrados sin excepciones (${allMovementsUnfiltered.length} movimientos)`, 14, 29.5);
 
       // Caja resumen global
@@ -3016,7 +3459,7 @@
             ]
           ],
           styles: { fontSize: 8.5, cellPadding: 2.5 },
-          headStyles: { fillColor: [67, 56, 202], textColor: 255 },
+          headStyles: { fillColor: pdfAccentRgb, textColor: 255 },
           columnStyles: {
             0: { fontStyle: "bold" },
             4: { halign: "right", fontStyle: "bold" }
@@ -3058,7 +3501,7 @@
         head: [["Fecha", "Persona", "Tipo", "Categoría", "Motivo / Concepto", "Ticket", "Importe"]],
         body: rows.length ? rows : [["-", "-", "-", "-", "Sin movimientos registrados", "-", "0,00 €"]],
         styles: { fontSize: 8, cellPadding: 2.5 },
-        headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+        headStyles: { fillColor: pdfPrimaryRgb, textColor: 255 },
         columnStyles: {
           6: { halign: "right", fontStyle: "bold" }
         }
@@ -3114,6 +3557,9 @@
     window.toggleProfileDropdown = toggleProfileDropdown;
     window.closeHeaderDropdowns = closeHeaderDropdowns;
     window.toggleDarkMode = toggleDarkMode;
+    window.setAppPalette = setAppPalette;
+    window.cycleAppPalette = cycleAppPalette;
+    window.toggleThemeSubmenu = toggleThemeSubmenu;
     window.switchAuthTab = switchAuthTab;
     window.copyRecoveryCode = copyRecoveryCode;
     window.generateNewRecoveryCodeForCurrentUser = generateNewRecoveryCodeForCurrentUser;
@@ -3154,6 +3600,158 @@
     } else {
       initFirebaseApp();
     }
+  
+    // =========================================================================
+    // MOTOR DE ESTRELLAS DINÁMICO (CAMBIA EN VIVO ENTRE NEON Y ASTRAL)
+    // =========================================================================
+    (function initCosmicStarfield() {
+      const canvas = document.getElementById("cosmicStarCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const STAR_SETS = {
+        neon: {
+          stars: ["#00F5FF", "#FF2ED1", "#8A2BFF", "#B4FF00", "#FFFFFF"],
+          shooting: "#00F5FF"
+        },
+        astral: {
+          stars: ["#C8E0F4", "#9DD1F1", "#508AA8", "#BA1200", "#FFFFFF"],
+          shooting: "#C8E0F4"
+        }
+      };
+
+      let stars = [];
+      let shootingStar = null;
+      let w = 0, h = 0;
+
+      function pickStarColor() {
+        const set = STAR_SETS[getActivePalette()] || STAR_SETS.neon;
+        return set.stars[Math.floor(Math.random() * set.stars.length)];
+      }
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(115, Math.max(48, Math.floor((w * h) / 15000)));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.7 + 0.5,
+          color: pickStarColor(),
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.022 + 0.007,
+          driftY: Math.random() * 0.12 + 0.02,
+          isFourPoint: Math.random() < 0.24
+        }));
+      }
+
+      window.refreshStarfieldPalette = function() {
+        for (const s of stars) {
+          s.color = pickStarColor();
+        }
+        shootingStar = null;
+      };
+
+      function drawFourPointStar(cx, cy, outerR, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = outerR * 3.2;
+        const innerR = outerR * 0.28;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const rad = (i % 2 === 0) ? outerR : innerR;
+          const angle = (i * Math.PI) / 4;
+          const px = cx + Math.cos(angle) * rad;
+          const py = cy + Math.sin(angle) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnShootingStar() {
+        shootingStar = {
+          x: Math.random() * (w * 0.65) + w * 0.05,
+          y: Math.random() * (h * 0.32) + 15,
+          vx: Math.random() * 5.5 + 5.5,
+          vy: Math.random() * 2.8 + 2.2,
+          life: 1.0
+        };
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.documentElement.classList.contains("dark");
+        const baseAlpha = isDark ? 0.82 : 0.32;
+        const shootingColor = (STAR_SETS[getActivePalette()] || STAR_SETS.neon).shooting;
+
+        for (const s of stars) {
+          s.phase += s.speed;
+          s.y -= s.driftY;
+          if (s.y < -6) {
+            s.y = h + 6;
+            s.x = Math.random() * w;
+            s.color = pickStarColor();
+          }
+          const twinkle = (Math.sin(s.phase) + 1) * 0.5;
+          const alpha = baseAlpha * (0.28 + twinkle * 0.72);
+
+          if (s.isFourPoint) {
+            drawFourPointStar(s.x, s.y, s.r * 2.35, s.color, alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        if (!shootingStar && isDark && Math.random() < 0.0035) {
+          spawnShootingStar();
+        }
+
+        if (shootingStar) {
+          shootingStar.x += shootingStar.vx;
+          shootingStar.y += shootingStar.vy;
+          shootingStar.life -= 0.022;
+
+          if (shootingStar.life <= 0 || shootingStar.x > w + 100 || shootingStar.y > h + 100) {
+            shootingStar = null;
+          } else {
+            ctx.save();
+            const grad = ctx.createLinearGradient(
+              shootingStar.x, shootingStar.y,
+              shootingStar.x - shootingStar.vx * 10, shootingStar.y - shootingStar.vy * 10
+            );
+            grad.addColorStop(0, shootingColor);
+            grad.addColorStop(1, "transparent");
+            ctx.globalAlpha = shootingStar.life * 0.85;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(shootingStar.x, shootingStar.y);
+            ctx.lineTo(shootingStar.x - shootingStar.vx * 9, shootingStar.y - shootingStar.vy * 9);
+            ctx.stroke();
+            drawFourPointStar(shootingStar.x, shootingStar.y, 3.6, "#FFFFFF", shootingStar.life);
+            ctx.restore();
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(tick);
+    })();
+
   </script>
 </body>
 </html>
