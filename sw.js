@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestor-presupuesto-v4';
+const CACHE_NAME = 'gestor-presupuesto-v5';
 const APP_SHELL = [
   './',
   './index.html',
