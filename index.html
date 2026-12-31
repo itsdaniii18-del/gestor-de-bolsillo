@@ -1237,6 +1237,36 @@
       box-shadow: 0 4px 18px rgba(241, 2, 145, 0.34);
     }
 
+    /* === PULL TO REFRESH (DESLIZAR HACIA ABAJO PARA ACTUALIZAR) === */
+    body {
+      overscroll-behavior-y: auto;
+    }
+    #pullToRefreshIndicator {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -72px);
+      z-index: 60;
+      pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+    #pullToRefreshIndicator.ptr-visible {
+      opacity: 1;
+    }
+    .donut-segment {
+      cursor: pointer;
+      transition: stroke-width 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+    }
+    .donut-segment:hover {
+      stroke-width: 6.6;
+      filter: brightness(1.08);
+    }
+    .donut-segment-active {
+      stroke-width: 7.2 !important;
+      filter: brightness(1.12);
+    }
+
     @keyframes twinkleStar {
       0%, 100% { opacity: 0.38; transform: scale(0.9); }
       50% { opacity: 1; transform: scale(1.15); }
@@ -1249,6 +1279,15 @@
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
   <!-- Fondo estrellado animado adaptable al tema -->
   <canvas id="cosmicStarCanvas" aria-hidden="true"></canvas>
+  <!-- Indicador de deslizar hacia abajo para actualizar en móvil / PWA -->
+  <div id="pullToRefreshIndicator" aria-hidden="true">
+    <div class="px-3.5 py-2 rounded-full bg-slate-900/95 text-white border border-slate-700 shadow-xl flex items-center gap-2 text-xs font-semibold backdrop-blur">
+      <svg id="ptrIcon" class="w-4 h-4 text-emerald-400 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+      </svg>
+      <span id="ptrText">Desliza para actualizar</span>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- 1. PANTALLA DE AVISO SI FALTA PEGAR LA CONFIGURACIÓN DE FIREBASE      -->
@@ -1549,13 +1588,6 @@
             Instalar
           </button>
 
-          <button type="button" onclick="exportToPDF()" title="Exportar informe completo en PDF"
-            class="text-xs bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-medium px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>
-            <span class="hidden sm:inline">Exportar PDF</span>
-            <span class="sm:hidden">PDF</span>
-          </button>
-
           <!-- Menú desplegable unificado de Cuenta y Ajustes -->
           <div class="relative" id="profileMenuContainer">
             <button type="button" onclick="toggleProfileDropdown(event)"
@@ -1591,6 +1623,12 @@
                   class="w-full text-left px-2.5 py-2 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition">
                   <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                   <span class="font-medium">Código de recuperación</span>
+                </button>
+
+                <button type="button" onclick="closeHeaderDropdowns(); exportToPDF();"
+                  class="w-full text-left px-2.5 py-2 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition">
+                  <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>
+                  <span class="font-medium">Exportar PDF</span>
                 </button>
 
                 <!-- Apartado desplegable Tema dentro de Cuenta -->
@@ -2029,6 +2067,9 @@
                 <option value="ingreso">Solo beneficios / ingresos</option>
                 <option value="con_ticket">Con ticket adjunto</option>
                 <option value="Ocio y entretenimiento">Ocio y entretenimiento</option>
+                <option value="Música">Música</option>
+                <option value="Online">Online</option>
+                <option value="Juegos">Juegos</option>
                 <option value="Comida">Comida</option>
                 <option value="Ropa">Ropa</option>
                 <option value="Turismo">Turismo</option>
@@ -2432,9 +2473,12 @@
       }
     }
 
-    // Categorías actualizadas (Ocio y entretenimiento juntos + Agua, Luz, Coche, Seguro, Suscripciones, Hipoteca, Alquiler)
+    // Categorías de gastos (incluye Música, Online y Juegos) y de ingresos — sin iconos, solo colores de cada paleta
     const CATS_GASTO = [
       "Ocio y entretenimiento",
+      "Música",
+      "Online",
+      "Juegos",
       "Comida",
       "Ropa",
       "Turismo",
@@ -2452,209 +2496,220 @@
     // Compatibilidad automática con movimientos anteriores guardados como "Ocio" o "Entretenimiento"
     function canonicalExpenseCategory(cat) {
       if (cat === "Ocio" || cat === "Entretenimiento") return "Ocio y entretenimiento";
+      if (cat === "Musica") return "Música";
       return CATS_GASTO.includes(cat) ? cat : "Otros gastos";
     }
 
-    const CATEGORY_SVGS = {
-      "Ocio y entretenimiento": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      "Comida": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
-      "Ropa": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>',
-      "Turismo": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      "Agua": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.5a6.5 6.5 0 0013 0c0-4.4-6.5-11.5-6.5-11.5z"/></svg>',
-      "Luz": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
-      "Coche": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14M5 11v6a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-6M7.5 14.5h.01M16.5 14.5h.01"/></svg>',
-      "Seguro": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>',
-      "Suscripciones": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
-      "Hipoteca": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
-      "Alquiler": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>',
-      "Otros gastos": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>',
-      "Beneficio": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      "Dinero recibido": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
-      "Reembolso": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
-      "Otros ingresos": '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>'
-    };
-
     const CATEGORY_PALETTES = {
       neon: {
-        "Ocio y entretenimiento": { color: "#FF2ED1", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#B4FF00", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Ropa": { color: "#E639F6", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Turismo": { color: "#00F5FF", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Agua": { color: "#00C8FF", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Luz": { color: "#D4FF33", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Coche": { color: "#FF2E88", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#00FFD1", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Suscripciones": { color: "#8A2BFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#6D28FF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Alquiler": { color: "#B95EFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros gastos": { color: "#5B5285", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#B4FF00", iconText: "#0A0A12", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#00F5FF", iconText: "#0A0A12", bgLight: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#8A2BFF", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#FF2ED1", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#FF2ED1", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#B14CFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#00E5FF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#39FF14", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#B4FF00", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#E639F6", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#00F5FF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#00B8FF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#D4FF33", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#FF2E88", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#00FFD1", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#8A2BFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#6D28FF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#C470FF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#5B5285", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#B4FF00", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#00F5FF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#8A2BFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#FF2ED1", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       astral: {
-        "Ocio y entretenimiento": { color: "#BA1200", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#D9381E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Ropa": { color: "#9DD1F1", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Turismo": { color: "#508AA8", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Agua": { color: "#74B9E3", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#C8E0F4", iconText: "#031927", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#9E1102", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#3D7391", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#6CA6C4", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#27556E", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#E05A47", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Otros gastos": { color: "#456B80", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#9DD1F1", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#C8E0F4", iconText: "#031927", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#508AA8", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#74B9E3", iconText: "#031927", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
-      }
-      ,
+        "Ocio y entretenimiento": { color: "#BA1200", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#7AAEC8", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#AEE0FA", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#326B8A", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#D9381E", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#9DD1F1", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#508AA8", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#74B9E3", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#C8E0F4", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#9E1102", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#3D7391", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#6CA6C4", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#27556E", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E05A47", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#456B80", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#9DD1F1", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#C8E0F4", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#508AA8", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#74B9E3", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+      },
       stardew: {
-        "Ocio y entretenimiento": { color: "#9C52F2", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Comida": { color: "#E34A36", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Ropa": { color: "#D96BA0", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Turismo": { color: "#3A9AD9", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#4FA6EE", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Luz": { color: "#F5B000", iconText: "#2E1B00", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#B85D19", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#4BA322", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Suscripciones": { color: "#7B3FE4", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#8B4A1E", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#C97A2B", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#6E5A47", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#5AB82E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#F5B000", iconText: "#2E1B00", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#4FA6EE", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#7FD149", iconText: "#163508", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" }
+        "Ocio y entretenimiento": { color: "#9C52F2", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#E87EA1", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#2EC4B6", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#65C431", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#E34A36", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#D96BA0", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#3A9AD9", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#4FA6EE", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#F5B000", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#B85D19", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#4BA322", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#7B3FE4", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#8B4A1E", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#C97A2B", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#6E5A47", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#5AB82E", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#F5B000", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#4FA6EE", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#7FD149", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       twilight: {
-        "Ocio y entretenimiento": { color: "#D17C9A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#FFB07C", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#6A4C7D", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#8FA3CC", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#B9B2D0", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#B55D7D", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#5C6F99", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#85629E", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#3E3563", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#E39568", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#7B8DB3", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#FFB07C", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#B9B2D0", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#D17C9A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#D17C9A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#9B72AA", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#7B8DB3", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#F4978E", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#FFB07C", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#6A4C7D", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#5C6F99", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#8FA3CC", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#B9B2D0", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#B55D7D", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#4F5D87", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#85629E", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#3E3563", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E39568", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#727896", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#7B8DB3", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFB07C", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#B9B2D0", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#D17C9A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       moonlight: {
-        "Ocio y entretenimiento": { color: "#F4A7C4", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#FCD7A1", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#CBB7E6", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#B8D8E6", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#8FC2D9", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#F6F2E8", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#E384A8", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#9B7BC9", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#B49CE0", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#6E7391", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#E8B774", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#8D92AD", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#B8D8E6", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#FCD7A1", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#CBB7E6", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#F4A7C4", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#F4A7C4", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#B8A1E3", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#88C9E8", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#F7BFA0", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#FCD7A1", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#CBB7E6", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#B8D8E6", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#7EB6D4", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#EFE9DC", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#E384A8", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#9B7BC9", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#A88FD8", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#6E7391", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E8B774", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#8D92AD", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#B8D8E6", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FCD7A1", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#CBB7E6", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F4A7C4", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       blush: {
-        "Ocio y entretenimiento": { color: "#DB7F8E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#FFDBDA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#604D53", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#B3BCBD", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#D5C5C8", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#BF5E6E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#7E8788", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#8C727A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#604D53", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#E8B5B3", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#9DA3A4", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#FFDBDA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#D5C5C8", iconText: "#1B1824", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#DB7F8E", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#DB7F8E", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#B56576", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#84969B", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#E5989B", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#F4C2C2", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#604D53", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#9DA3A4", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#B3BCBD", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#D5C5C8", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#BF5E6E", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#7E8788", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#8C727A", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#524147", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E0A8A6", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#8D8689", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#9DA3A4", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFDBDA", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#D5C5C8", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#DB7F8E", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       dusk: {
-        "Ocio y entretenimiento": { color: "#FF7A6A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#B04A5A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#0D3B4E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#22748F", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#B04A5A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#175670", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#4A2A3A", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#362330", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#E87A64", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#6B5360", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#22748F", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#FFA08A", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#0D3B4E", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#FF7A6A", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#FF7A6A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#C95B6B", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#1C647D", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#FF9270", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#FFA08A", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#B04A5A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#0D3B4E", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#2C85A3", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#F5B8A8", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#993B4A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#175670", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#4A2A3A", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#362330", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E87A64", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#6B5360", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#22748F", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFA08A", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#0D3B4E", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#FF7A6A", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       vampire: {
-        "Ocio y entretenimiento": { color: "#A30E2B", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#7C5D72", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#9E788E", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#850B23", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#614258", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#45283B", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#B8849B", iconText: "#FFFFFF", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#7C5D72", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#DFBBCA", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#C99BB0", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#774972", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#A30E2B", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#A30E2B", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#94568C", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#C48BA3", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#6E2342", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#DFBBCA", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#774972", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#7C5D72", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#9E788E", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#D1A3B6", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#850B23", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#614258", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#5E3559", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#45283B", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#B8849B", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#6E5866", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#DFBBCA", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#C99BB0", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#774972", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#A30E2B", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       apricot: {
-        "Ocio y entretenimiento": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#775533", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#B57936", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#9E8458", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#9E4225", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#775533", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#6E3567", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#4F1848", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#826649", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#E3DEA4", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#D4954D", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#B59E4C", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#F2F5E2", iconText: "#1B1824", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#D4954D", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#A6633C", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#8C7A4B", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#C48335", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#DFD99B", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#775533", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#B57936", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#9E8458", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#CFC782", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#9E4225", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#694A2C", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#6E3567", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#4F1848", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#E0A963", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#826649", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#E3DEA4", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#D4954D", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#B59E4C", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F2F5E2", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       },
       petal: {
-        "Ocio y entretenimiento": { color: "#F10291", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Comida": { color: "#FFCAE4", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Ropa": { color: "#89235B", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Turismo": { color: "#C25F96", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Agua": { color: "#E06CA7", iconText: "#FFFFFF", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Luz": { color: "#FFF3F2", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Coche": { color: "#D4027F", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
-        "Seguro": { color: "#89235B", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Suscripciones": { color: "#A82B70", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Hipoteca": { color: "#541437", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Alquiler": { color: "#FF99CC", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Otros gastos": { color: "#7D3C60", iconText: "#FFFFFF", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
-        "Beneficio": { color: "#FFCAE4", iconText: "#1B1824", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-        "Dinero recibido": { color: "#FFF3F2", iconText: "#1B1824", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
-        "Reembolso": { color: "#E06CA7", iconText: "#FFFFFF", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-        "Otros ingresos": { color: "#F10291", iconText: "#FFFFFF", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
+        "Ocio y entretenimiento": { color: "#F10291", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Música": { color: "#C73886", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Online": { color: "#FF75B5", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Juegos": { color: "#A11B68", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Comida": { color: "#FFCAE4", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Ropa": { color: "#89235B", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Turismo": { color: "#C25F96", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Agua": { color: "#E06CA7", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Luz": { color: "#F7DCE9", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Coche": { color: "#D4027F", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
+        "Seguro": { color: "#751C4D", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Suscripciones": { color: "#A82B70", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Hipoteca": { color: "#541437", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Alquiler": { color: "#FF99CC", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Otros gastos": { color: "#7D3C60", bgLight: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+        "Beneficio": { color: "#FFCAE4", bgLight: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+        "Dinero recibido": { color: "#FFF3F2", bgLight: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+        "Reembolso": { color: "#E06CA7", bgLight: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
+        "Otros ingresos": { color: "#F10291", bgLight: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" }
       }
     };
 
@@ -2679,12 +2734,12 @@
     }
 
     function getCategoryMeta(cat, isIngresoFallback = false) {
-      const normalized = (cat === "Ocio" || cat === "Entretenimiento") ? "Ocio y entretenimiento" : cat;
+      let normalized = (cat === "Ocio" || cat === "Entretenimiento") ? "Ocio y entretenimiento" : cat;
+      if (normalized === "Musica") normalized = "Música";
       const pal = CATEGORY_PALETTES[getActivePalette()] || CATEGORY_PALETTES.neon;
       const fallbackKey = isIngresoFallback ? "Beneficio" : "Otros gastos";
       const entry = pal[normalized] || pal[fallbackKey];
-      const svg = CATEGORY_SVGS[normalized] || CATEGORY_SVGS[fallbackKey];
-      return { ...entry, svg };
+      return { ...entry };
     }
 
     const MONTH_NAMES_ES = [
@@ -2810,11 +2865,146 @@
     renderThemeIcons();
     syncPaletteUiState();
 
+    // =========================================================================
+    // ACTUALIZACIÓN SIEMPRE FRESCA TIPO WEB + DESLIZAR HACIA ABAJO (PULL-TO-REFRESH)
+    // =========================================================================
+    let swRegistrationRef = null;
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            swRegistrationRef = reg;
+            reg.update().catch(() => {});
+          })
+          .catch(() => {});
+      });
+
+      // Comprobar cambios cada vez que vuelves a abrir la app en el móvil o cambias de pestaña
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && swRegistrationRef) {
+          swRegistrationRef.update().catch(() => {});
+        }
       });
     }
+
+    async function forceWebRefresh() {
+      const ptrText = document.getElementById("ptrText");
+      const ptrIcon = document.getElementById("ptrIcon");
+      if (ptrText) ptrText.textContent = "Actualizando cambios...";
+      if (ptrIcon) ptrIcon.classList.add("animate-spin");
+
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) {
+            await r.update().catch(() => {});
+            if (r.waiting) {
+              r.waiting.postMessage({ type: "SKIP_WAITING" });
+            }
+          }
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+
+      const cleanUrl = window.location.pathname + "?v=" + Date.now();
+      window.location.replace(cleanUrl);
+    }
+
+    // Limpiar el parámetro ?v=... de la barra de direcciones tras recargar para mantener la URL limpia
+    if (window.location.search.includes("v=")) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+
+    (function initPullToRefresh() {
+      const indicator = document.getElementById("pullToRefreshIndicator");
+      const ptrText = document.getElementById("ptrText");
+      const ptrIcon = document.getElementById("ptrIcon");
+      if (!indicator) return;
+
+      let startY = 0;
+      let startX = 0;
+      let pulling = false;
+      let currentPull = 0;
+      let refreshing = false;
+      const THRESHOLD = 78;
+
+      function isAnyModalOpen() {
+        const modalIds = ["recoveryCodeModal", "sharedAccountModal", "editMovementModal", "baseModal", "ticketModal", "myAccountsModal", "iosInstallModal"];
+        return modalIds.some((id) => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains("hidden");
+        });
+      }
+
+      window.addEventListener("touchstart", (e) => {
+        if (refreshing) return;
+        if (window.scrollY > 2 || isAnyModalOpen()) {
+          pulling = false;
+          return;
+        }
+        const t = e.touches[0];
+        startY = t.clientY;
+        startX = t.clientX;
+        currentPull = 0;
+        pulling = true;
+        indicator.style.transition = "none";
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!pulling || refreshing) return;
+        if (window.scrollY > 2) {
+          pulling = false;
+          indicator.classList.remove("ptr-visible");
+          indicator.style.transform = "translate(-50%, -72px)";
+          return;
+        }
+        const t = e.touches[0];
+        const dy = t.clientY - startY;
+        const dx = Math.abs(t.clientX - startX);
+
+        if (dy <= 0 || dx > dy) {
+          if (currentPull > 0) {
+            indicator.classList.remove("ptr-visible");
+            indicator.style.transform = "translate(-50%, -72px)";
+            currentPull = 0;
+          }
+          return;
+        }
+
+        currentPull = Math.min(115, dy * 0.55);
+        if (currentPull > 10) {
+          indicator.classList.add("ptr-visible");
+          const yPos = Math.min(22, currentPull - 58);
+          indicator.style.transform = `translate(-50%, ${yPos}px)`;
+          if (ptrIcon) ptrIcon.style.transform = `rotate(${Math.round(currentPull * 2.6)}deg)`;
+          if (ptrText) {
+            ptrText.textContent = currentPull >= THRESHOLD
+              ? "Suelta para actualizar"
+              : "Desliza para actualizar";
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        if (!pulling || refreshing) return;
+        pulling = false;
+        indicator.style.transition = "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease";
+
+        if (currentPull >= THRESHOLD) {
+          refreshing = true;
+          indicator.classList.add("ptr-visible");
+          indicator.style.transform = "translate(-50%, 16px)";
+          forceWebRefresh();
+        } else {
+          indicator.classList.remove("ptr-visible");
+          indicator.style.transform = "translate(-50%, -72px)";
+        }
+        currentPull = 0;
+      }, { passive: true });
+    })();
 
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById("installPwaBtn");
@@ -3730,7 +3920,25 @@
       }
     }
 
-    function buildPersonDonutPanelHtml(personName, roleBadgeText, expensesList, isCompactSideBySide) {
+    // Estado interactivo del gráfico circular y pestañas desplegables de categorías
+    const selectedDonutSlice = { single: null, owner: null, partner: null };
+    const expandedCategoryTab = { single: false, owner: false, partner: false };
+
+    function selectDonutCategory(panelKey, catName) {
+      if (!catName) {
+        selectedDonutSlice[panelKey] = null;
+      } else {
+        selectedDonutSlice[panelKey] = (selectedDonutSlice[panelKey] === catName) ? null : catName;
+      }
+      renderCategoryChart();
+    }
+
+    function toggleCategoryBreakdownTab(panelKey) {
+      expandedCategoryTab[panelKey] = !expandedCategoryTab[panelKey];
+      renderCategoryChart();
+    }
+
+    function buildPersonDonutPanelHtml(panelKey, personName, roleBadgeText, expensesList, isCompactSideBySide) {
       const totalPersonGasto = expensesList.reduce((acc, m) => acc + Number(m.importe || 0), 0);
       const totalsByCat = {};
       CATS_GASTO.forEach((c) => { totalsByCat[c] = 0; });
@@ -3739,10 +3947,18 @@
         totalsByCat[canonical] += Number(m.importe || 0);
       });
 
+      // Si había un color seleccionado que ya no tiene importe en este mes, limpiarlo
+      let activeSliceCat = selectedDonutSlice[panelKey];
+      if (activeSliceCat && (!totalsByCat[activeSliceCat] || totalsByCat[activeSliceCat] <= 0)) {
+        activeSliceCat = null;
+        selectedDonutSlice[panelKey] = null;
+      }
+
       const isDark = document.documentElement.classList.contains("dark");
       const pInfo = PALETTE_INFO[getActivePalette()] || PALETTE_INFO.neon;
       const trackColor = isDark ? pInfo.trackDark : pInfo.trackLight;
-      let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.5"></circle>`;
+
+      let circlesHtml = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${trackColor}" stroke-width="5.6" onclick="selectDonutCategory('${panelKey}', null)"></circle>`;
 
       if (totalPersonGasto > 0) {
         let cumulativePct = 0;
@@ -3751,55 +3967,118 @@
           if (val <= 0) return;
           const pct = (val / totalPersonGasto) * 100;
           const meta = getCategoryMeta(cat, false);
-          circlesHtml += `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-cumulativePct}"></circle>`;
+          const isSelected = activeSliceCat === cat;
+          const dimmed = activeSliceCat && !isSelected;
+          const segClass = isSelected ? "donut-segment donut-segment-active" : "donut-segment";
+          const segOpacity = dimmed ? "0.35" : "1";
+          const safeCatJs = cat.replace(/'/g, "\'");
+          circlesHtml += `<circle class="${segClass}" cx="21" cy="21" r="15.9155" fill="transparent" stroke="${meta.color}" stroke-width="5.6" style="opacity:${segOpacity}" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-cumulativePct}" onclick="event.stopPropagation(); selectDonutCategory('${panelKey}', '${safeCatJs}')"><title>${escapeHtml(cat)}: ${formatCurrency(val)} (${Math.round(pct)}%)</title></circle>`;
           cumulativePct += pct;
         });
       }
 
-      // En modo compartido mostramos todas las categorías en las que ha gastado (y si aún no tiene gastos, todas a 0 o aviso limpio)
-      const catsToRender = isCompactSideBySide
-        ? CATS_GASTO.filter((c) => totalsByCat[c] > 0)
-        : CATS_GASTO;
+      // Centro del rosco y tarjeta informativa al pulsar un color del gráfico
+      let centerLabelTop = isCompactSideBySide ? escapeHtml(personName.split(" ")[0]) : "Total gastos";
+      let centerLabelVal = formatCurrency(totalPersonGasto);
+      let centerLabelSub = "";
+      let selectedPillHtml = "";
 
-      let cardsHtml = "";
-      if (isCompactSideBySide && catsToRender.length === 0) {
-        cardsHtml = `
-          <div class="col-span-full py-6 px-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500">
-            Sin gastos registrados por ${escapeHtml(personName)} en este periodo.
-          </div>
-        `;
-      } else {
-        const targetCats = catsToRender.length > 0 ? catsToRender : CATS_GASTO;
-        cardsHtml = targetCats.map((cat) => {
-          const val = totalsByCat[cat];
-          const pct = totalPersonGasto > 0 ? Math.round((val / totalPersonGasto) * 100) : 0;
-          const meta = getCategoryMeta(cat, false);
-          return `
-            <div class="p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background-color: ${meta.color}; color: ${meta.iconText || '#ffffff'}; box-shadow: 0 0 10px ${meta.color}55">
-                    ${meta.svg}
-                  </span>
-                  <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(cat)}">${escapeHtml(cat)}</span>
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(val)}</span>
-                  <span class="text-[10px] text-slate-400 dark:text-slate-500 ml-0.5">(${pct}%)</span>
-                </div>
-              </div>
-              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${meta.color}"></div>
+      if (activeSliceCat) {
+        const selVal = totalsByCat[activeSliceCat] || 0;
+        const selPct = totalPersonGasto > 0 ? ((selVal / totalPersonGasto) * 100).toFixed(1).replace(".0", "") : 0;
+        const selMeta = getCategoryMeta(activeSliceCat, false);
+        centerLabelTop = escapeHtml(activeSliceCat);
+        centerLabelVal = formatCurrency(selVal);
+        centerLabelSub = `<span class="text-[10px] font-bold mt-0.5 px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${selPct}%</span>`;
+
+        selectedPillHtml = `
+          <div class="mt-3 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/80 flex items-center justify-between gap-3 max-w-sm w-full mx-auto shadow-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${selMeta.color}; box-shadow: 0 0 10px ${selMeta.color}88"></span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(activeSliceCat)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${formatCurrency(selVal)} · ${selPct}% del total</p>
               </div>
             </div>
-          `;
-        }).join("");
+            <button type="button" onclick="selectDonutCategory('${panelKey}', null)" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 shrink-0 px-1.5 py-0.5">
+              Ver total
+            </button>
+          </div>
+        `;
+      } else if (totalPersonGasto > 0) {
+        selectedPillHtml = `
+          <p class="mt-2.5 text-[11px] text-slate-400 dark:text-slate-500 text-center">
+            Toca cualquier color del gráfico para ver a qué categoría pertenece
+          </p>
+        `;
+      } else {
+        selectedPillHtml = `
+          <p class="mt-2.5 text-[11px] text-slate-400 dark:text-slate-500 text-center">
+            Aún no hay gastos registrados en este periodo
+          </p>
+        `;
       }
+
+      // Pestaña desplegable con todas las categorías (sin iconos, solo muestras de color a juego con el tema)
+      const isExpanded = Boolean(expandedCategoryTab[panelKey]);
+      const activeCatsCount = CATS_GASTO.filter((c) => totalsByCat[c] > 0).length;
+
+      // Ordenar poniendo primero las que tienen gasto para que sea más cómodo al abrir la pestaña
+      const orderedCats = [...CATS_GASTO].sort((a, b) => (totalsByCat[b] - totalsByCat[a]));
+
+      const cardsHtml = orderedCats.map((cat) => {
+        const val = totalsByCat[cat];
+        const pct = totalPersonGasto > 0 ? Math.round((val / totalPersonGasto) * 100) : 0;
+        const meta = getCategoryMeta(cat, false);
+        const isSel = activeSliceCat === cat;
+        const safeCatJs = cat.replace(/'/g, "\'");
+        return `
+          <button type="button" onclick="selectDonutCategory('${panelKey}', '${safeCatJs}')"
+            class="text-left p-2.5 rounded-xl border transition flex flex-col gap-1.5 ${isSel ? 'border-slate-400 dark:border-slate-500 bg-slate-100/90 dark:bg-slate-800 ring-1 ring-slate-400/40' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70'}">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${meta.color}; box-shadow: 0 0 8px ${meta.color}66"></span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(val)}</span>
+                <span class="text-[10px] text-slate-400 dark:text-slate-500 ml-0.5">(${pct}%)</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700/80 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${meta.color}"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const dropdownTabHtml = `
+        <div class="w-full pt-3 mt-2 border-t border-slate-100 dark:border-slate-800/80">
+          <button type="button" onclick="toggleCategoryBreakdownTab('${panelKey}')"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-2">
+              <span>${isExpanded ? "Ocultar desglose de categorías" : "Ver desglose por categorías"}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700">
+                ${activeCatsCount} con gastos · ${CATS_GASTO.length} total
+              </span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <div class="${isExpanded ? 'grid' : 'hidden'} mt-3 grid-cols-1 ${isCompactSideBySide ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+
+      const sizeCls = isCompactSideBySide ? "w-44 h-44" : "w-52 h-52";
 
       if (isCompactSideBySide) {
         return `
-          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 space-y-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3 mb-3">
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escapeHtml(roleBadgeText)}</span>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(personName)}</h3>
@@ -3809,39 +4088,35 @@
               </span>
             </div>
 
-            <div class="flex flex-col items-center justify-center py-1">
-              <div class="relative w-36 h-36 flex items-center justify-center">
-                <svg viewBox="0 0 42 42" class="w-36 h-36 -rotate-90">${circlesHtml}</svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
-                  <span class="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold truncate max-w-[90px]">${escapeHtml(personName.split(" ")[0])}</span>
-                  <span class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">${formatCurrency(totalPersonGasto)}</span>
-                </div>
+            <div class="relative ${sizeCls} flex items-center justify-center my-1">
+              <svg viewBox="0 0 42 42" class="${sizeCls} -rotate-90">${circlesHtml}</svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+                <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold line-clamp-2 max-w-[105px] leading-tight">${centerLabelTop}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">${centerLabelVal}</span>
+                ${centerLabelSub}
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${cardsHtml}
-            </div>
+            ${selectedPillHtml}
+            ${dropdownTabHtml}
           </div>
         `;
       }
 
-      // Diseño ancho cuando es cuenta individual (con el nombre del titular junto a su gráfico)
+      // Diseño desahogado y centrado cuando es cuenta individual
       return `
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div class="md:col-span-4 flex flex-col items-center justify-center">
-            <p class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">${escapeHtml(personName)}</p>
-            <div class="relative w-44 h-44 flex items-center justify-center">
-              <svg viewBox="0 0 42 42" class="w-44 h-44 -rotate-90">${circlesHtml}</svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
-                <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Gastos</span>
-                <span class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${formatCurrency(totalPersonGasto)}</span>
-              </div>
+        <div class="flex flex-col items-center">
+          <p class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">${escapeHtml(personName)}</p>
+          <div class="relative ${sizeCls} flex items-center justify-center">
+            <svg viewBox="0 0 42 42" class="${sizeCls} -rotate-90">${circlesHtml}</svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-5">
+              <span class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold line-clamp-2 max-w-[125px] leading-tight">${centerLabelTop}</span>
+              <span class="text-base font-bold text-slate-900 dark:text-white mt-0.5">${centerLabelVal}</span>
+              ${centerLabelSub}
             </div>
           </div>
-          <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            ${cardsHtml}
-          </div>
+          ${selectedPillHtml}
+          ${dropdownTabHtml}
         </div>
       `;
     }
@@ -3873,12 +4148,12 @@
 
         wrapper.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            ${buildPersonDonutPanelHtml(ownerName, "Titular", ownerExpenses, true)}
-            ${buildPersonDonutPanelHtml(partnerName, "Cuenta compartida", partnerExpenses, true)}
+            ${buildPersonDonutPanelHtml("owner", ownerName, "Titular", ownerExpenses, true)}
+            ${buildPersonDonutPanelHtml("partner", partnerName, "Cuenta compartida", partnerExpenses, true)}
           </div>
         `;
       } else {
-        wrapper.innerHTML = buildPersonDonutPanelHtml(ownerName, "Titular", expensesInPeriod, false);
+        wrapper.innerHTML = buildPersonDonutPanelHtml("single", ownerName, "Titular", expensesInPeriod, false);
       }
     }
 
@@ -4183,7 +4458,7 @@
         const colorAmt = isIngreso ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
         const displayCat = !isIngreso && (m.categoria === "Ocio" || m.categoria === "Entretenimiento")
           ? "Ocio y entretenimiento"
-          : m.categoria;
+          : (m.categoria === "Musica" ? "Música" : m.categoria);
         const meta = getCategoryMeta(displayCat, isIngreso);
         const hasConcept = m.concepto && m.concepto.trim().length > 0;
         const conceptHtml = hasConcept
@@ -4206,9 +4481,7 @@
         return `
           <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60 transition flex items-start justify-between gap-3">
             <div class="flex items-start gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background-color: ${meta.color}; color: ${meta.iconText || '#ffffff'}; box-shadow: 0 0 12px ${meta.color}4d">
-                ${meta.svg}
-              </div>
+              <div class="w-2.5 self-stretch min-h-[38px] rounded-full shrink-0 my-0.5" style="background-color: ${meta.color}; box-shadow: 0 0 10px ${meta.color}55"></div>
               <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${meta.bgLight}">${escapeHtml(displayCat)}</span>
@@ -4783,6 +5056,8 @@
     window.deleteOwnAccount = deleteOwnAccount;
     window.logoutSession = logoutSession;
     window.exportToPDF = exportToPDF;
+    window.selectDonutCategory = selectDonutCategory;
+    window.toggleCategoryBreakdownTab = toggleCategoryBreakdownTab;
 
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
       document.getElementById("loadingScreen").classList.add("hidden");
