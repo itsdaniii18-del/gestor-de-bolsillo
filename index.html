@@ -1631,6 +1631,12 @@
                   <span class="font-medium">Exportar PDF</span>
                 </button>
 
+                <button type="button" onclick="closeHeaderDropdowns(); openCalculatorModal();"
+                  class="w-full text-left px-2.5 py-2 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition">
+                  <svg class="w-4 h-4 text-indigo-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg>
+                  <span class="font-medium">Calculadora</span>
+                </button>
+
                 <!-- Apartado desplegable Tema dentro de Cuenta -->
                 <div class="pt-0.5">
                   <button type="button" onclick="toggleThemeSubmenu(event)"
@@ -2425,6 +2431,96 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: CALCULADORA BÁSICA RÁPIDA                                      -->
+  <!-- ===================================================================== -->
+  <div id="calculatorModal" onclick="if (event.target === this) closeCalculatorModal()"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 select-none">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xs w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg>
+          </span>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Calculadora</h3>
+        </div>
+        <button type="button" onclick="closeCalculatorModal()"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Cerrar
+        </button>
+      </div>
+
+      <!-- Pantalla de resultados -->
+      <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-right overflow-hidden">
+        <p id="calcHistoryDisplay" class="text-[11px] font-mono text-slate-400 dark:text-slate-500 h-4 truncate"></p>
+        <p id="calcMainDisplay" class="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white truncate mt-0.5">0</p>
+      </div>
+
+      <!-- Teclado numérico básico -->
+      <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+        <button type="button" onclick="calcClearAll()"
+          class="h-11 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 active:scale-95 transition">
+          AC
+        </button>
+        <button type="button" onclick="calcBackspace()" title="Borrar último dígito"
+          class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+        </button>
+        <button type="button" onclick="calcPercent()"
+          class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          %
+        </button>
+        <button type="button" onclick="calcInputOperator('/')"
+          class="h-11 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 active:scale-95 transition text-base">
+          ÷
+        </button>
+
+        <button type="button" onclick="calcInputDigit('7')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">7</button>
+        <button type="button" onclick="calcInputDigit('8')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">8</button>
+        <button type="button" onclick="calcInputDigit('9')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">9</button>
+        <button type="button" onclick="calcInputOperator('*')"
+          class="h-11 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 active:scale-95 transition text-base">
+          ×
+        </button>
+
+        <button type="button" onclick="calcInputDigit('4')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">4</button>
+        <button type="button" onclick="calcInputDigit('5')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">5</button>
+        <button type="button" onclick="calcInputDigit('6')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">6</button>
+        <button type="button" onclick="calcInputOperator('-')"
+          class="h-11 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 active:scale-95 transition text-base">
+          −
+        </button>
+
+        <button type="button" onclick="calcInputDigit('1')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">1</button>
+        <button type="button" onclick="calcInputDigit('2')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">2</button>
+        <button type="button" onclick="calcInputDigit('3')" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">3</button>
+        <button type="button" onclick="calcInputOperator('+')"
+          class="h-11 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 active:scale-95 transition text-base">
+          +
+        </button>
+
+        <button type="button" onclick="calcInputDigit('0')" class="col-span-2 h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">0</button>
+        <button type="button" onclick="calcInputDecimal()" class="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">,</button>
+        <button type="button" onclick="calcEquals()"
+          class="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition text-base shadow-sm">
+          =
+        </button>
+      </div>
+
+      <!-- Acciones rápidas opcionales (copiar o llevar al campo importe) -->
+      <div class="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+        <button type="button" id="btnCopyCalcResult" onclick="copyCalcResult()"
+          class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">
+          Copiar resultado
+        </button>
+        <button type="button" onclick="applyCalcToMovementAmount()"
+          class="px-2.5 py-1.5 rounded-lg text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 font-semibold transition">
+          Pasar a importe (€)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- LÓGICA PRINCIPAL FIREBASE + CUENTA COMPARTIDA + RECUPERACIÓN + PDF    -->
   <!-- ===================================================================== -->
   <script type="module">
@@ -2932,7 +3028,7 @@
       const THRESHOLD = 78;
 
       function isAnyModalOpen() {
-        const modalIds = ["recoveryCodeModal", "sharedAccountModal", "editMovementModal", "baseModal", "ticketModal", "myAccountsModal", "iosInstallModal"];
+        const modalIds = ["recoveryCodeModal", "sharedAccountModal", "editMovementModal", "baseModal", "ticketModal", "myAccountsModal", "iosInstallModal", "calculatorModal"];
         return modalIds.some((id) => {
           const el = document.getElementById(id);
           return el && !el.classList.contains("hidden");
@@ -5057,7 +5153,272 @@
     window.logoutSession = logoutSession;
     window.exportToPDF = exportToPDF;
     window.selectDonutCategory = selectDonutCategory;
+
+    // =========================================================================
+    // CALCULADORA BÁSICA INTEGRADA
+    // =========================================================================
+    let calcCurrent = "0";
+    let calcPrevious = null;
+    let calcOperator = null;
+    let calcWaitingForNext = false;
+    let calcHistoryStr = "";
+
+    const CALC_OP_SYMBOLS = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+    function cleanCalcFloat(val) {
+      if (!Number.isFinite(val)) return NaN;
+      return parseFloat(val.toPrecision(12));
+    }
+
+    function formatCalcNumberForDisplay(rawStr) {
+      if (rawStr === "Error") return "Error";
+      const str = String(rawStr);
+      const hasTrailingDot = str.endsWith(".");
+      const parts = str.split(".");
+      const intPart = parts[0];
+      const decPart = parts.length > 1 ? parts[1] : "";
+      const sign = intPart.startsWith("-") ? "-" : "";
+      const digits = sign ? intPart.slice(1) : intPart;
+      const formattedInt = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      if (hasTrailingDot) return `${sign}${formattedInt},`;
+      if (parts.length > 1) return `${sign}${formattedInt},${decPart}`;
+      return `${sign}${formattedInt}`;
+    }
+
+    function updateCalculatorScreen() {
+      const mainEl = document.getElementById("calcMainDisplay");
+      const histEl = document.getElementById("calcHistoryDisplay");
+      if (!mainEl || !histEl) return;
+
+      const formatted = formatCalcNumberForDisplay(calcCurrent);
+      mainEl.textContent = formatted;
+      if (formatted.length > 14) {
+        mainEl.className = "text-lg font-bold font-mono tracking-tight text-slate-900 dark:text-white truncate mt-0.5";
+      } else if (formatted.length > 10) {
+        mainEl.className = "text-xl font-bold font-mono tracking-tight text-slate-900 dark:text-white truncate mt-0.5";
+      } else {
+        mainEl.className = "text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white truncate mt-0.5";
+      }
+      histEl.textContent = calcHistoryStr;
+    }
+
+    function openCalculatorModal() {
+      const modal = document.getElementById("calculatorModal");
+      if (!modal) return;
+      updateCalculatorScreen();
+      modal.classList.remove("hidden");
+    }
+
+    function closeCalculatorModal() {
+      const modal = document.getElementById("calculatorModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function calcClearAll() {
+      calcCurrent = "0";
+      calcPrevious = null;
+      calcOperator = null;
+      calcWaitingForNext = false;
+      calcHistoryStr = "";
+      updateCalculatorScreen();
+    }
+
+    function calcBackspace() {
+      if (calcCurrent === "Error" || calcWaitingForNext) {
+        calcCurrent = "0";
+        calcWaitingForNext = false;
+        updateCalculatorScreen();
+        return;
+      }
+      if (calcCurrent.length <= 1 || (calcCurrent.length === 2 && calcCurrent.startsWith("-"))) {
+        calcCurrent = "0";
+      } else {
+        calcCurrent = calcCurrent.slice(0, -1);
+      }
+      updateCalculatorScreen();
+    }
+
+    function calcInputDigit(digit) {
+      if (calcCurrent === "Error") {
+        calcClearAll();
+      }
+      if (calcWaitingForNext) {
+        calcCurrent = String(digit);
+        calcWaitingForNext = false;
+      } else {
+        if (calcCurrent.replace("-", "").replace(".", "").length >= 12) return;
+        calcCurrent = calcCurrent === "0" ? String(digit) : calcCurrent + String(digit);
+      }
+      updateCalculatorScreen();
+    }
+
+    function calcInputDecimal() {
+      if (calcCurrent === "Error") {
+        calcClearAll();
+      }
+      if (calcWaitingForNext) {
+        calcCurrent = "0.";
+        calcWaitingForNext = false;
+        updateCalculatorScreen();
+        return;
+      }
+      if (!calcCurrent.includes(".")) {
+        calcCurrent += ".";
+        updateCalculatorScreen();
+      }
+    }
+
+    function runCalcMath(a, b, op) {
+      if (op === "+") return cleanCalcFloat(a + b);
+      if (op === "-") return cleanCalcFloat(a - b);
+      if (op === "*") return cleanCalcFloat(a * b);
+      if (op === "/") return b === 0 ? NaN : cleanCalcFloat(a / b);
+      return b;
+    }
+
+    function calcInputOperator(nextOp) {
+      if (calcCurrent === "Error") {
+        calcClearAll();
+      }
+      const inputVal = parseFloat(calcCurrent);
+      if (Number.isNaN(inputVal)) return;
+
+      if (calcPrevious !== null && calcOperator && !calcWaitingForNext) {
+        const result = runCalcMath(calcPrevious, inputVal, calcOperator);
+        if (!Number.isFinite(result)) {
+          calcCurrent = "Error";
+          calcPrevious = null;
+          calcOperator = null;
+          calcWaitingForNext = true;
+          calcHistoryStr = "";
+          updateCalculatorScreen();
+          return;
+        }
+        calcCurrent = String(result);
+        calcPrevious = result;
+      } else {
+        calcPrevious = inputVal;
+      }
+
+      calcOperator = nextOp;
+      calcWaitingForNext = true;
+      calcHistoryStr = `${formatCalcNumberForDisplay(String(calcPrevious))} ${CALC_OP_SYMBOLS[nextOp] || nextOp}`;
+      updateCalculatorScreen();
+    }
+
+    function calcPercent() {
+      if (calcCurrent === "Error") return;
+      const currentVal = parseFloat(calcCurrent);
+      if (Number.isNaN(currentVal)) return;
+
+      let pctVal;
+      if (calcPrevious !== null && (calcOperator === "+" || calcOperator === "-")) {
+        pctVal = cleanCalcFloat((calcPrevious * currentVal) / 100);
+      } else {
+        pctVal = cleanCalcFloat(currentVal / 100);
+      }
+      calcCurrent = String(pctVal);
+      calcWaitingForNext = false;
+      updateCalculatorScreen();
+    }
+
+    function calcEquals() {
+      if (calcCurrent === "Error" || calcOperator === null || calcPrevious === null) return;
+      const inputVal = parseFloat(calcCurrent);
+      const prevFormatted = formatCalcNumberForDisplay(String(calcPrevious));
+      const currFormatted = formatCalcNumberForDisplay(String(inputVal));
+      const opSym = CALC_OP_SYMBOLS[calcOperator] || calcOperator;
+
+      const result = runCalcMath(calcPrevious, inputVal, calcOperator);
+      if (!Number.isFinite(result)) {
+        calcCurrent = "Error";
+        calcHistoryStr = "";
+      } else {
+        calcCurrent = String(result);
+        calcHistoryStr = `${prevFormatted} ${opSym} ${currFormatted} =`;
+      }
+      calcPrevious = null;
+      calcOperator = null;
+      calcWaitingForNext = true;
+      updateCalculatorScreen();
+    }
+
+    async function copyCalcResult() {
+      if (calcCurrent === "Error") return;
+      const btn = document.getElementById("btnCopyCalcResult");
+      const textToCopy = calcCurrent.replace(".", ",");
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = "¡Copiado!";
+          setTimeout(() => { btn.textContent = prev; }, 1300);
+        }
+      } catch (_) {}
+    }
+
+    function applyCalcToMovementAmount() {
+      if (calcCurrent === "Error") return;
+      const num = Math.abs(parseFloat(calcCurrent));
+      if (!Number.isFinite(num) || num <= 0) {
+        alert("Calcula un importe mayor que 0 para pasarlo al movimiento.");
+        return;
+      }
+      const movInput = document.getElementById("movImporte");
+      if (movInput) {
+        movInput.value = (Math.round(num * 100) / 100).toFixed(2);
+        closeCalculatorModal();
+        movInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        movInput.focus();
+      }
+    }
+
+    // Soporte de teclado físico cuando la calculadora está abierta
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("calculatorModal");
+      if (!modal || modal.classList.contains("hidden")) return;
+
+      if (e.key >= "0" && e.key <= "9") {
+        e.preventDefault();
+        calcInputDigit(e.key);
+      } else if (e.key === "." || e.key === ",") {
+        e.preventDefault();
+        calcInputDecimal();
+      } else if (e.key === "+" || e.key === "-" || e.key === "*" || e.key === "/") {
+        e.preventDefault();
+        calcInputOperator(e.key);
+      } else if (e.key === "%") {
+        e.preventDefault();
+        calcPercent();
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calcEquals();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        calcBackspace();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeCalculatorModal();
+      } else if (e.key === "Delete" || e.key.toLowerCase() === "c") {
+        if (!e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          calcClearAll();
+        }
+      }
+    });
+
     window.toggleCategoryBreakdownTab = toggleCategoryBreakdownTab;
+    window.openCalculatorModal = openCalculatorModal;
+    window.closeCalculatorModal = closeCalculatorModal;
+    window.calcClearAll = calcClearAll;
+    window.calcBackspace = calcBackspace;
+    window.calcInputDigit = calcInputDigit;
+    window.calcInputDecimal = calcInputDecimal;
+    window.calcInputOperator = calcInputOperator;
+    window.calcPercent = calcPercent;
+    window.calcEquals = calcEquals;
+    window.copyCalcResult = copyCalcResult;
+    window.applyCalcToMovementAmount = applyCalcToMovementAmount;
 
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PEGA_AQUI")) {
       document.getElementById("loadingScreen").classList.add("hidden");
